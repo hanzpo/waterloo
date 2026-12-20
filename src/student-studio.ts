@@ -1,6 +1,6 @@
+import { own } from "./rho-own.ts";
 import type { Build } from "./build.ts";
 import { MeshStandardMaterial } from "three";
-import { acousticTile } from "./acoustic.ts";
 import { PI, textures as t } from "./build.ts";
 import { pane } from "./door-joinery.ts";
 import { maple } from "./door-panels.ts";
@@ -24,7 +24,7 @@ export const expansionTile = new MeshStandardMaterial({
   color: 0xf2efe6,
   roughness: 0.81,
 });
-expansionTile.onBeforeCompile = acousticTile;
+expansionTile.onBeforeCompile = own("acousticTile");
 
 // The maple face is on axis with the ground-floor walk. Two sets of
 // narrow lights line up with the joints in the removable panels inside.

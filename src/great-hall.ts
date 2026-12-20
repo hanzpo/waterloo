@@ -1,3 +1,4 @@
+import { own } from "./rho-own.ts";
 import type { Material } from "three";
 import type { Build } from "./build.ts";
 import type { World } from "./world.ts";
@@ -31,19 +32,7 @@ function broadloom() {
   // Use the original carpet normal under two different widths of tufting.
   const m = t.broadloom.clone();
   m.color.setRGB(1.422, 1.212, 0.892);
-  m.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <map_fragment>",
-      `#include <map_fragment>
-    vec2 loopPos = vMapUv*3.321;
-    vec2 tile = fract(loopPos);
-    float distanceToArc=abs(min(length(tile),length(vec2(1.)-tile))-.5);
-    float fw=clamp(fwidth(loopPos.x)+fwidth(loopPos.y),.002,.32);
-    float yarn=1.-smoothstep(.033-.5*fw,.033+.5*fw,distanceToArc);
-    float hairline=1.-smoothstep(.012-.5*fw,.012+.5*fw,abs(distanceToArc-.094));
-    diffuseColor.rgb*=mix(1.-yarn*.53-hairline*.251,.92,smoothstep(.146,.32,fw));`,
-    );
-  };
+  m.onBeforeCompile = own("loopCarpet");
   return m;
 }
 function frieze(g: CanvasRenderingContext2D, w: number, h: number) {

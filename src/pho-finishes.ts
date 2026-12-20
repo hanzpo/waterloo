@@ -1,3 +1,4 @@
+import type { LocalFinish } from "./rho-own.ts";
 import type { SceneMesh } from "./types.ts";
 import type { MeshStandardMaterial } from "three";
 import { DoubleSide } from "three";
@@ -64,60 +65,10 @@ function blossom(g: CanvasRenderingContext2D) {
     g.restore();
   }
 }
-const dot = `
-  vec2 p=plazaPos.xy/.089;
-  p.x+=.5*mod(floor(p.y),2.);
-  vec2 f=fract(p)-.5;
-  float r=length(f);
-  float w=max(.001,length(fwidth(p)));
-  float hole=1.-smoothstep(.246-w*.33,.281+w*.33,r);
-  float lip=1.-smoothstep(.018,.054+w*.32,abs(.318-r));
-  diffuseColor.rgb=mix(vec3(.015,.014,.021),mix(vec3(.018,.018,.029)+lip*f.y*.097,vec3(.0026,.0028,.0043),hole),1.-smoothstep(.25,.97,w));
-`;
-const silk = `
-  vec2 f=vMapUv*vec2(108.,31.);
-  f.x+=.091*sin(f.y*2.);
-  float edge=abs(fract(f.x)-.5);
-  float aa=fwidth(f.x);
-  float hole=smoothstep(.224,.321+aa*.33,edge);
-  float grain=fract(sin(dot(floor(f),vec2(2.994,58.881)))*304.721);
-  float painted=.73+.45*grain-hole*.54;
-  diffuseColor.rgb*=mix(painted,.86,smoothstep(.4,1.22,aa));
-  totalEmissiveRadiance += vec3(1.,.465,.083)*mix(.14+1.91*hole,.739,smoothstep(.31,1.09,aa));
-`;
-const diagonal = `
- vec2 d=plazaPos.xy/.080;
- float m=abs(fract(d.x+d.y*.452)-.5);
- float n=abs(fract(d.x-d.y*.452)-.5);
- diffuseColor.rgb*=1.-.507*smoothstep(.343,.478,max(m,n))*(1.-smoothstep(.18,.58,fwidth(d.x)));
-`;
-const laminate = `
- vec2 p=plazaPos.xz/vec2(.152,1.146);
- p.y+=.312*mod(floor(p.x),3.);
- vec2 w=fwidth(p);
- vec2 gap=abs(fract(p+.5)-.5);
- float seams=max(1.-smoothstep(.003,.014+w.x,gap.x),1.-smoothstep(.001,.003+w.y,gap.y));
- float grain=sin(p.x*46.+.99*sin(p.y*7.527)+.3*cos(p.y*11.))*.062;
- diffuseColor.rgb*=1.+.13*sin(floor(p.x)*35.547)+grain*(1.-smoothstep(.038,.16,w.x))-.21*seams;
-`;
-const slabs = `
- vec2 p=plazaPos.xz/1.515;
- vec2 e=abs(fract(p+.5)-.5);
- vec2 w=fwidth(p);
- vec2 j=1.-smoothstep(vec2(.002),vec2(.006)+w,e);
- float speckle=fract(sin(dot(floor(plazaPos.xz*322.),vec2(.469,.928)))*1892.27);
- diffuseColor.rgb*=1.+.181*(speckle-.5)+.046*sin(dot(floor(p),vec2(.33,772.1)))-.435*max(j.x,j.y);
-`;
-const triangles = `
- vec2 p=plazaPos.xy/.386;
- float shade=step(fract(p.x),fract(p.y));
- float grain=fract(sin(dot(floor(plazaPos.xy*365.),vec2(.818,27.5)))*482.34);
- diffuseColor.rgb*=.947+.106*shade+.15*(grain-.5)+.068*sin(dot(floor(p),vec2(1.72,6.35)));
-`;
 export function finishPho(
   o: SceneMesh,
   name: string,
-  finish: (m: MeshStandardMaterial, detail: string) => void,
+  finish: LocalFinish,
   textures: Record<string, MeshStandardMaterial>,
 ) {
   if (name === "Cherry sprays") {
@@ -135,19 +86,20 @@ export function finishPho(
       g.fillRect(0, 0, 4, 4);
     });
     o.material.side = DoubleSide;
-    finish(o.material, silk);
+    finish(o.material, "phoSilk");
   }
   if (name === "Coral split block") {
     o.material = textures.quartz.clone();
     o.material.color.setRGB(1.486, 0.796, 0.535);
     o.material.normalScale.setScalar(0.482);
   }
-  const detail = {
-    "Pierced anthracite sheet": dot,
-    "Diamond cork": diagonal,
-    "Washed oak plank": laminate,
-    "Limestone warm grey": slabs,
-    "Cut limestone film": triangles,
-  }[name];
-  if (detail) finish(o.material, detail);
+  const details = {
+    "Pierced anthracite sheet": "phoSheet",
+    "Diamond cork": "phoCork",
+    "Washed oak plank": "phoLaminate",
+    "Limestone warm grey": "phoSlabs",
+    "Cut limestone film": "phoFilm",
+  } as const;
+  if (name in details)
+    finish(o.material, details[name as keyof typeof details]);
 }

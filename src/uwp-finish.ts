@@ -1,9 +1,6 @@
+import { own } from "./rho-own.ts";
 import type { SceneMesh } from "./types.ts";
-import type {
-  WebGLProgramParametersWithUniforms,
-  CanvasTexture,
-  MeshStandardMaterial,
-} from "three";
+import type { CanvasTexture, MeshStandardMaterial } from "three";
 import { courtFinish } from "./uwp-court-finish.ts";
 import { canvas } from "./build.ts";
 
@@ -52,20 +49,7 @@ export function finishUWPlace(
     );
     mesh.material.roughness = 0.429;
     // Emphasise the existing eight joints on the stone texture at walking distance.
-    mesh.material.onBeforeCompile = (
-      shader: WebGLProgramParametersWithUniforms,
-    ) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <map_fragment>",
-        `#include <map_fragment>
-          vec2 grid = vMapUv * 8.;
-          vec2 edge = abs(fract(grid + .5) - .5);
-          vec2 pixel = fwidth(grid);
-          vec2 seam = (1. - smoothstep(vec2(.002), vec2(.012) + pixel, edge))
-                    * (1. - smoothstep(vec2(.012), vec2(.089), pixel));
-          diffuseColor.rgb *= 1. - .29 * max(seam.x, seam.y);`,
-      );
-    };
+    mesh.material.onBeforeCompile = own("kitchenTile");
   }
   if (name === "Maple brown tile") {
     mesh.material = textures.terrazzo.clone();
@@ -92,17 +76,7 @@ function towerFinish(material: MeshStandardMaterial) {
 // Fine vertical formwork lines on the pale surrounds and on the
 // aggregate spandrels. Fade below one screen pixel at distant angles.
 function towerPanel(material: MeshStandardMaterial) {
-  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <map_fragment>",
-      `#include <map_fragment>
-        float repeatX = vMapUv.x * 8.41;
-        float edgeX = abs(fract(repeatX + .5) - .5);
-        float pixel = fwidth(repeatX);
-        float seam = 1. - smoothstep(.012, .038 + pixel, edgeX);
-        diffuseColor.rgb *= 1. - .32 * seam * (1. - smoothstep(.031, .33, pixel));`,
-    );
-  };
+  material.onBeforeCompile = own("towerPanel");
 }
 
 function draw(g: CanvasRenderingContext2D) {

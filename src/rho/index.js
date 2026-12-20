@@ -179,6 +179,32 @@ var Engine = class _Engine {
     wasm.engine_resize(this.__wbg_ptr, width, height);
   }
   /**
+   * The texels of one of the two boxes of room light, four bytes each.
+   * @param {number} slot
+   * @param {number} width
+   * @param {number} height
+   * @param {number} depth
+   * @param {Uint8Array | number[]} texels
+   */
+  room_texels(slot, width, height, depth, texels) {
+    const val2 = +slot;
+    const val3 = +width;
+    const val4 = +height;
+    const val5 = +depth;
+    const ptr0 = passArray8ToWasm0(texels, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    wasm.engine_room_texels(this.__wbg_ptr, val2, val3, val4, val5, ptr0, len0);
+  }
+  /**
+   * The low corner, weight, size and gain of both boxes.
+   * @param {Float32Array | number[]} v
+   */
+  rooms(v) {
+    const ptr0 = passArrayF32ToWasm0(v, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    wasm.engine_rooms(this.__wbg_ptr, ptr0, len0);
+  }
+  /**
    * 12 numbers for each bone: the rows of its matrix.
    * @param {Float32Array | number[]} rows
    */
@@ -265,6 +291,17 @@ var Engine = class _Engine {
     wasm.engine_unload(this.__wbg_ptr, part);
   }
   /**
+   * Numbers for the game's own shading, four in each group.
+   * @param {number} first
+   * @param {Float32Array | number[]} values
+   */
+  values(first, values) {
+    const val2 = +first;
+    const ptr0 = passArrayF32ToWasm0(values, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    wasm.engine_values(this.__wbg_ptr, val2, ptr0, len0);
+  }
+  /**
    * @param {number} id
    * @param {number} mip
    * @param {number} row
@@ -304,11 +341,12 @@ var Maker = class {
    * @param {Uint32Array | number[]} colors
    * @param {Uint8Array | number[]} joints
    * @param {Uint8Array | number[]} weights
+   * @param {Uint8Array | number[]} extra
    * @returns {number}
    */
-  add(name, metres, indices, positions, normals, uvs, tangents, colors, joints, weights) {
-    const val10 = +metres;
-    let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6, ptr7, len7, ptr8, len8;
+  add(name, metres, indices, positions, normals, uvs, tangents, colors, joints, weights, extra) {
+    const val11 = +metres;
+    let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6, ptr7, len7, ptr8, len8, ptr9, len9;
     try {
       ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
       len0 = WASM_VECTOR_LEN;
@@ -328,7 +366,12 @@ var Maker = class {
       len7 = WASM_VECTOR_LEN;
       ptr8 = passArray8ToWasm0(weights, wasm.__wbindgen_malloc);
       len8 = WASM_VECTOR_LEN;
+      ptr9 = passArray8ToWasm0(extra, wasm.__wbindgen_malloc);
+      len9 = WASM_VECTOR_LEN;
     } catch (e) {
+      if (ptr9) {
+        wasm.__wbindgen_free(ptr9, len9 * 1, 1);
+      }
       if (ptr8) {
         wasm.__wbindgen_free(ptr8, len8 * 1, 1);
       }
@@ -358,7 +401,7 @@ var Maker = class {
       }
       throw e;
     }
-    const ret = wasm.maker_add(this.__wbg_ptr, ptr0, len0, val10, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6, ptr7, len7, ptr8, len8);
+    const ret = wasm.maker_add(this.__wbg_ptr, ptr0, len0, val11, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6, ptr7, len7, ptr8, len8, ptr9, len9);
     return ret >>> 0;
   }
   /**
@@ -402,7 +445,7 @@ function open(canvas, shelves2, room, shading) {
     len0 = WASM_VECTOR_LEN;
     ptr1 = passArray32ToWasm0(room, wasm.__wbindgen_malloc);
     len1 = WASM_VECTOR_LEN;
-    ptr2 = passStringToWasm0(shading, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    ptr2 = isLikeNone(shading) ? 0 : passStringToWasm0(shading, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     len2 = WASM_VECTOR_LEN;
   } catch (e) {
     if (ptr2) {
@@ -1631,11 +1674,11 @@ function __wbg_get_imports() {
       return ret;
     },
     __wbindgen_generic_0000000000000003: function(arg0, arg1) {
-      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__35);
+      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__38);
       return ret;
     },
     __wbindgen_generic_0000000000000004: function(arg0, arg1) {
-      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__36);
+      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__39);
       return ret;
     },
     __wbindgen_generic_0000000000000005: function(arg0) {
@@ -1676,14 +1719,14 @@ function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bin
     throw takeFromExternrefTable0(ret[0]);
   }
 }
-function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__35(arg0, arg1, arg2) {
-  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__35(arg0, arg1, arg2);
+function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__38(arg0, arg1, arg2) {
+  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__38(arg0, arg1, arg2);
   if (ret[1]) {
     throw takeFromExternrefTable0(ret[0]);
   }
 }
-function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__36(arg0, arg1, arg2) {
-  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__36(arg0, arg1, arg2);
+function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__39(arg0, arg1, arg2) {
+  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__39(arg0, arg1, arg2);
   if (ret[1]) {
     throw takeFromExternrefTable0(ret[0]);
   }
@@ -2032,14 +2075,52 @@ var DECAL = 16;
 var CLAMP = 32;
 var THIN = 64;
 var MATERIAL_WORDS = 20;
+var shadingOf = (material) => material.onBeforeCompile.rho ?? material.userData.rho;
+var MOST_VALUES = 16384;
+var Values = class {
+  used = 0;
+  free = /* @__PURE__ */ new Map();
+  held = /* @__PURE__ */ new Map();
+  engine;
+  constructor(engine) {
+    this.engine = engine;
+  }
+  put(material, values) {
+    let old = this.held.get(material);
+    if (old && old.values.length === values.length && old.values.every((one, i) => one === values[i])) return old.first;
+    if (old?.values.length !== values.length) {
+      this.drop(material);
+      const groups = values.length / 4;
+      let first = this.free.get(groups)?.pop();
+      if (first === void 0) {
+        if (this.used + groups > MOST_VALUES) throw new Error("the materials use more numbers than the list has");
+        first = this.used;
+        this.used += groups;
+      }
+      old = { first, values };
+    }
+    this.held.set(material, { first: old.first, values: values.slice() });
+    this.engine.values(old.first, values);
+    return old.first;
+  }
+  drop(material) {
+    const old = this.held.get(material);
+    if (!old) return;
+    this.held.delete(material);
+    const groups = old.values.length / 4;
+    this.free.set(groups, [...this.free.get(groups) ?? [], old.first]);
+  }
+};
 var Materials = class {
   worn = /* @__PURE__ */ new Map();
   next = new Float32Array(MATERIAL_WORDS);
   nextWords = new Uint32Array(this.next.buffer);
   engine;
   textures;
+  values;
   constructor(engine, textures) {
     [this.engine, this.textures] = [engine, textures];
+    this.values = new Values(engine);
   }
   /** Returns nothing while a texture is still on its way. `turn` grows when objects must be set again. */
   wear(material, frame) {
@@ -2078,19 +2159,20 @@ var Materials = class {
     if (!old) return;
     this.worn.delete(material);
     this.engine.remove_material(old.index);
+    this.values.drop(material);
   }
   describe(material) {
     const { next, nextWords: words, textures } = this;
     const lit = !material.isMeshBasicMaterial;
     const { map } = material;
+    const own = shadingOf(material);
     const color = textures.find([map], true);
     const normal = textures.find([lit ? material.normalMap : null], false);
     const surfaces = lit ? [material.aoMap, material.roughnessMap, material.metalnessMap] : [];
     const same2 = surfaces.filter((one) => !!one);
-    const surface = textures.find(same2.length === 3 && new Set(same2.map((one) => one.source)).size === 1 ? [same2[0]] : surfaces, false);
-    const shine = textures.find([lit ? material.emissiveMap : null], true);
+    const surface = own?.data ? textures.find([own.data], false) : textures.find(same2.length === 3 && new Set(same2.map((one) => one.source)).size === 1 ? [same2[0]] : surfaces, false);
+    const shine = textures.find([own?.map ?? (lit ? material.emissiveMap : null)], true);
     if (color === void 0 || normal === void 0 || surface === void 0 || shine === void 0) return false;
-    const own = material.userData.rho;
     const see = material.transparent || material.blending === T.AdditiveBlending;
     const masked = !see && (material.alphaTest > 0 || material.alphaHash);
     next[0] = material.color?.r ?? 1;
@@ -2105,14 +2187,15 @@ var Materials = class {
     next[8] = material.roughness ?? 1;
     next[9] = material.metalness ?? 0;
     next[10] = masked ? material.alphaTest || 0.5 : 0;
-    words[11] = (material.side === T.DoubleSide ? DOUBLE_SIDED : 0) | (masked ? MASKED : 0) | (see ? BLENDED : 0) | (lit ? 0 : UNLIT) | (material.polygonOffset && material.polygonOffsetFactor < 0 ? DECAL : 0) | (map && map.wrapS === T.ClampToEdgeWrapping && map.wrapT === T.ClampToEdgeWrapping ? CLAMP : 0) | (own?.thin ? THIN : 0);
+    words[11] = (material.side === T.DoubleSide ? DOUBLE_SIDED : 0) | (masked ? MASKED : 0) | (see ? BLENDED : 0) | (lit ? 0 : UNLIT) | (material.polygonOffset && (material.polygonOffsetFactor || material.polygonOffsetUnits) < 0 ? DECAL : 0) | (map && map.wrapS === T.ClampToEdgeWrapping && map.wrapT === T.ClampToEdgeWrapping ? CLAMP : 0) | (own?.thin ? THIN : 0);
     words[12] = color;
     words[13] = normal;
     words[14] = surface;
     words[15] = shine;
     words[16] = 0;
     words[17] = own?.kind ?? 0;
-    next[18] = own?.a ?? 0;
+    if (own?.values) words[18] = this.values.put(material, own.values);
+    else next[18] = own?.a ?? 0;
     next[19] = own?.b ?? 0;
     return true;
   }
@@ -2129,9 +2212,9 @@ var Shapes = class {
     this.engine = engine;
   }
   /** Returns the meshes for this part of the geometry, or nothing while they are not on the GPU yet. */
-  find(geometry, start, count, uv, flip, inside, metres) {
+  find(geometry, start, count, uv, flip, inside, metres, own) {
     const turned = uv?.elements.map((v) => Math.round(v * 1e5) / 1e5).join(",") ?? "";
-    const name = `${geometry.id}:${start}:${count}:${flip ? 1 : 0}:${inside ? 1 : 0}:${turned}`;
+    const name = `${geometry.id}:${start}:${count}:${flip ? 1 : 0}:${inside ? 1 : 0}:${own?.extra ? own.kind : 0}:${turned}`;
     let shape = this.byName.get(name);
     const version = versionOf(geometry);
     if (!shape) {
@@ -2144,7 +2227,7 @@ var Shapes = class {
     if (shape.version !== version && !shape.waits) {
       shape.version = version;
       shape.waits = true;
-      this.jobs.push(describe(shape.key, geometry, start, count, uv, flip, inside, metres));
+      this.jobs.push(describe(shape.key, geometry, start, count, uv, flip, inside, metres, own?.extra?.(geometry)));
     }
     return shape.count < 0 ? void 0 : shape;
   }
@@ -2211,7 +2294,7 @@ function attribute(one) {
   return { array, size: itemSize, normalized, stride: itemSize, offset: 0, count };
 }
 var PARTS = ["position", "normal", "uv", "tangent", "color", "skinIndex", "skinWeight"];
-function describe(key, geometry, start, count, uv, flip, inside, metres) {
+function describe(key, geometry, start, count, uv, flip, inside, metres, extra) {
   const e = uv?.elements;
   return {
     key,
@@ -2223,7 +2306,8 @@ function describe(key, geometry, start, count, uv, flip, inside, metres) {
     count,
     uv: e && [e[0], e[3], e[6], e[1], e[4], e[7]],
     flip,
-    inside
+    inside,
+    extra
   };
 }
 
@@ -2451,7 +2535,7 @@ var RhoRenderer = class _RhoRenderer {
       room.moving,
       room.bones
     ];
-    const engine = await open(options.canvas, shelves(options.textures), new Uint32Array(numbers), options.shading ?? NO_SHADING);
+    const engine = await open(options.canvas, shelves(options.textures), new Uint32Array(numbers), options.shading);
     return new _RhoRenderer(engine, options);
   }
   constructor(engine, { canvas, maker, budget = 4 << 20, room }) {
@@ -2488,6 +2572,13 @@ var RhoRenderer = class _RhoRenderer {
     const light = film_inputs();
     for (let i = 0; i < light.length; i += 3) light.set(curve(light[i], light[i + 1], light[i + 2]), i);
     this.engine.film(light);
+  }
+  /** Four bytes for each texel. Each colour is the square root of a quarter of the light. */
+  setRoomTexels(slot, [width, height, depth], texels) {
+    this.engine.room_texels(slot, width, height, depth, texels);
+  }
+  setRooms(rooms) {
+    this.engine.rooms(new Float32Array(rooms.flatMap(({ low, weight, size, gain }) => [...low, weight, ...size, gain])));
   }
   render(scene, camera) {
     this.frame++;
@@ -2649,13 +2740,13 @@ var RhoRenderer = class _RhoRenderer {
       } else if (bent) {
         matrixWorld = this.turned.multiplyMatrices(mesh.matrixWorld, bent.bindMatrixInverse);
       }
-      for (const { shape, worn, colored } of pieces) {
+      for (const { shape, worn, colored, each } of pieces) {
         const { first, count } = shape;
         const flags = record.flags | (colored && !bent ? COLORED : 0) | (bent ? BENT : 0);
         for (let i = 0; i < count; i++, at += OBJECT) {
           rows(floats, at, matrixWorld.elements);
           words[at + 12] = first + i;
-          words[at + 13] = tint;
+          words[at + 13] = each ? (tint & 16777215 | Math.round(each(mesh, copy) * 255) << 24) >>> 0 : tint;
           words[at + 14] = bones;
           words[at + 15] = flags;
           words[at + 16] = worn.index;
@@ -2702,8 +2793,9 @@ var RhoRenderer = class _RhoRenderer {
       if (map?.matrixAutoUpdate) map.updateMatrix();
       const uv = map && !same(map.matrix) ? map.matrix : void 0;
       const inside = one.side === T3.BackSide;
-      const shape = this.shapes.find(geometry, start, Math.min(end - start, 4294967280), uv, inside !== backward, inside, metres);
-      if (worn && shape) list.push({ shape, worn, colored: one.vertexColors && !!geometry.attributes.color });
+      const own = shadingOf(one);
+      const shape = this.shapes.find(geometry, start, Math.min(end - start, 4294967280), uv, inside !== backward, inside, metres, own);
+      if (worn && shape) list.push({ shape, worn, colored: one.vertexColors && !!geometry.attributes.color, each: own?.each });
       else waits = true;
     }
     return { list, waits };
@@ -2754,7 +2846,6 @@ var RhoRenderer = class _RhoRenderer {
 };
 var turnsOf = (shapes) => shapes.reduce((sum, { turn }) => sum + turn, 0);
 var same = ({ elements: e }) => e[0] === 1 && e[4] === 1 && !e[1] && !e[3] && !e[6] && !e[7];
-var NO_SHADING = "fn own_shading(material: Material, in: Corner, front: bool, surface: ptr<function, Surface>) {}\n";
 function blank(object) {
   return {
     object,

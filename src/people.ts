@@ -125,7 +125,6 @@ export function human(
 
 export interface Campus {
   camera: T.PerspectiveCamera;
-  light: (root: T.Object3D) => void;
   paths: [string, number[][]][];
   buildings: Building[];
   trips: Trip[];
@@ -205,7 +204,7 @@ export function crowd(
       const d = Math.hypot(n.x - p.x, n.z - p.z, n.y - p.y);
       if (n.inLine) {
         if (!drawing) {
-          drawing = batch ??= davisCrowd(world, campus, phone);
+          drawing = batch ??= davisCrowd(world, campus.camera, phone);
           drawing.reset();
         }
         if (!n.action && d > 2.4 && !drawing.inView(n)) {

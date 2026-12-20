@@ -1,3 +1,4 @@
+import { own } from "./rho-own.ts";
 import type { Campus, SceneMesh } from "./types.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { World } from "./world.ts";
@@ -139,29 +140,7 @@ export function treeBatches(groups: Map<string, T.Matrix4[]>, models: GLTF[]) {
         o.material.isMeshStandardMaterial &&
         /leaves|needles|twig/.test(o.material.name)
       ) {
-        o.material.onBeforeCompile = (
-          shader: T.WebGLProgramParametersWithUniforms,
-        ) => {
-          shader.fragmentShader = shader.fragmentShader
-            .replace(
-              "#include <alphatest_fragment>",
-              `
-            #include <alphatest_fragment>
-            float foreground=1.0-smoothstep(5.45,7.4,vViewPosition.z);
-            float middle=1.0-smoothstep(1.0,2.6,length(vViewPosition.xy));
-            float threshold=fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-            if (threshold < foreground*middle) discard;
-          `,
-            )
-            .replace(
-              "#include <opaque_fragment>",
-              `#if NUM_DIR_LIGHTS > 0
-            float backlit=pow(clamp(dot(normalize(-vViewPosition),directionalLights[0].direction),0.,1.),4.);
-            outgoingLight+=diffuseColor.rgb*directionalLights[0].color*(.05+.3*backlit);
-            #endif
-            #include <opaque_fragment>`,
-            );
-        };
+        o.material.onBeforeCompile = own("leaves", { thin: true });
       }
       const mesh = new T.InstancedMesh(o.geometry, o.material, list.length);
       list.forEach((m: T.Matrix4, i: number) =>

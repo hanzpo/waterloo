@@ -1,4 +1,3 @@
-import type { SceneMesh } from "./types.ts";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 import type { World } from "./world.ts";
@@ -95,7 +94,6 @@ export function recreation(
   world: World,
   loader: GLTFLoader,
   cast: ReturnType<typeof actorLibrary>,
-  light: (root: SceneMesh | Group) => void,
 ) {
   for (const item of [pacMillwork, arenaDetail, poolDetail, ...exerciseKits])
     furnishRoom(world, loader, {
@@ -113,7 +111,6 @@ export function recreation(
             rooms.visible = eye.y < 0.518;
           });
         }
-        light(root);
         return root;
       },
     });

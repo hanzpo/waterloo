@@ -1,3 +1,4 @@
+import { own } from "./rho-own.ts";
 import type { FenceBay } from "./types.ts";
 import type { Build } from "./build.ts";
 import type { Player, Pull } from "./motion.ts";
@@ -389,15 +390,7 @@ export function lotFences(b: Build) {
     (_, i) => stains[(i * 5 + 2) % stains.length],
   );
   lotStain.push(stains[0], stains[3]);
-  wood.customProgramCacheKey = () => "fence-band";
-  wood.onBeforeCompile = (shader) => {
-    shader.vertexShader =
-      "attribute float band;\n" +
-      shader.vertexShader.replace(
-        "#include <uv_vertex>",
-        "#include <uv_vertex>\nvMapUv.y += band;",
-      );
-  };
+
   const mesh = new T.InstancedMesh(
     boardBay(0, variants),
     wood,
@@ -413,7 +406,7 @@ export function lotFences(b: Build) {
     mesh.setMatrixAt(i, bay.matrix);
     mesh.setColorAt(i, tint.set(lotStain[bay.lot]).multiplyScalar(jitter));
   });
-  mesh.geometry.setAttribute("band", new T.InstancedBufferAttribute(band, 1));
+  wood.onBeforeCompile = own("fenceBand", { each: (_, i) => band[i] });
   mesh.computeBoundingBox();
   mesh.computeBoundingSphere();
   install(b, mesh, woodBays, "board", { r: 0.05, high: true, top: 1.88 });

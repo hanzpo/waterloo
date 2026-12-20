@@ -78,8 +78,7 @@ function skyColor(x: number, y: number, z: number, disc: number): Color {
       c = mix(c, tone, cloud * 0.92);
     } else c = mix(c, ground[i], 1 - step(-0.2, 0, y));
     return (
-      c +
-      disc * glare[i] * (step(0.99955, 0.9998, mu) * 42 + up ** 900 * 3)
+      c + disc * glare[i] * (step(0.99955, 0.9998, mu) * 42 + up ** 900 * 3)
     );
   }) as Color;
 }

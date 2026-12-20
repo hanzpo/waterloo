@@ -1,3 +1,4 @@
+import { own } from "./rho-own.ts";
 import type { Build } from "./build.ts";
 import type { Walls } from "./motion.ts";
 import type { Flight } from "./levels.ts";
@@ -15,7 +16,6 @@ import { lowerGlass, higherGlass } from "./student-arcs.ts";
 import { stairTower } from "./student-tower.ts";
 import { courtPoint } from "./pac.ts";
 import * as T from "three";
-import { acousticTile } from "./acoustic.ts";
 import { noticeboard } from "./student-displays.ts";
 import { PI, textures as t } from "./build.ts";
 import { rail, staircase } from "./staircase.ts";
@@ -902,7 +902,7 @@ export function marketplace(b: Build, walls: Walls) {
     color: 0xe7e4dc,
     roughness: 0.898,
   });
-  soffit.onBeforeCompile = acousticTile;
+  soffit.onBeforeCompile = own("acousticTile");
   // One continuous ceiling on the high side of 3812. A second grid
   // at this grade would show through at the study-room corridor turn.
   b.floor(

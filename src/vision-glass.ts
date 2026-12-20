@@ -1,5 +1,5 @@
+import { own } from "./rho-own.ts";
 import type { MeshStandardMaterial } from "three";
-import { visionFrit } from "./engineering-glass.ts";
 // Only use on outward-wound single panes in a room with an actual interior.
 // The two sides see different relative brightness. The reflection of an
 // illuminated sky dominates from the pavement, while a dark interior gives
@@ -39,20 +39,9 @@ export function visionGlass(base: MeshStandardMaterial, name: string) {
   pane.roughness = 0.108;
   pane.forceSinglePass = true;
   pane.depthWrite = false;
-  pane.customProgramCacheKey = () =>
-    name === "Engineering vision" ? "clear-frit" : "clear-light";
-  pane.onBeforeCompile = (shader) => {
-    shader.uniforms.exteriorOpacity = { value: outside };
-    shader.fragmentShader =
-      "uniform float exteriorOpacity;\n" +
-      shader.fragmentShader.replace(
-        "#include <opaque_fragment>",
-        `float paneDot = abs(dot(normalize(vViewPosition), normal));
-        float grazing = pow(clamp(1.0 - paneDot, 0.0, 1.0), 4.0);
-        diffuseColor.a = mix(gl_FrontFacing ? exteriorOpacity : opacity, 0.88, grazing);
-        #include <opaque_fragment>`,
-      );
-    if (name === "Engineering vision") visionFrit(shader);
-  };
+  pane.onBeforeCompile = own(
+    name === "Engineering vision" ? "visionFrit" : "vision",
+    { a: outside },
+  );
   return pane;
 }

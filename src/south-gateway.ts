@@ -1,3 +1,4 @@
+import { own, perVertex } from "./rho-own.ts";
 import type {
   CanvasTexture,
   Material,
@@ -14,7 +15,6 @@ import {
   MeshStandardMaterial,
 } from "three";
 import { canvas } from "./build.ts";
-import { creekTime } from "./water-surface.ts";
 import { hPoint, hAngle } from "./h-grade.ts";
 import { southGrade } from "./south-grade.ts";
 
@@ -229,7 +229,7 @@ export function campusFlags(
           z + 0.067 + span * 0.617 * s,
         );
         uv.push(s, 1 - (i + 0.009 + t * 0.982) / 3);
-        gust.push(s, t, i * 2.412);
+        gust.push(s, t, i);
         if (k && j)
           faces.push(
             index - columns - 2,
@@ -256,36 +256,9 @@ export function campusFlags(
   });
   // Hoists remain anchored. Two travelling folds share the outdoor
   // clock and drive both cloth position and normal in the vertex pass.
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.clothTime = creekTime;
-    shader.vertexShader =
-      "attribute vec3 gust;\nuniform float clothTime;\n" +
-      shader.vertexShader
-        .replace(
-          "#include <beginnormal_vertex>",
-          `
-      #include <beginnormal_vertex>
-      float s=gust.x;
-      float phase=gust.z-3.84*clothTime;
-      float wave=phase+7.1*s+gust.y*.7;
-      float ripple=phase*1.46+14.3*s-gust.y;
-      float wind=.176*sin(wave)+.039*sin(ripple);
-      float dz=wind+s*(1.25*cos(wave)+.558*cos(ripple));
-      objectNormal=normalize(vec3(-.633-.291*dz,.049*cos(wave),.763-.246*dz));
-      `,
-        )
-        .replace(
-          "#include <begin_vertex>",
-          `
-      #include <begin_vertex>
-      float push=s*(wind+.212*sin(phase*.31));
-      transformed.z+=.763*push;
-      transformed.x-=.633*push;
-      transformed.y+=s*(.089*sin(wave+.312)+.041*cos(ripple)+.097*cos(phase*.5));
-      transformed.x-=.123*s*s*(1.+sin(phase*.51));
-      `,
-        );
-  };
+  material.onBeforeCompile = own("flag", {
+    extra: perVertex("gust", 255, 255, 1),
+  });
   const cloth = new Mesh(geometry, material);
   cloth.name = name;
   cloth.userData.range = 171;

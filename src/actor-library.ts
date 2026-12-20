@@ -1,3 +1,4 @@
+import { own, perVertex } from "./rho-own.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 
 import type {
@@ -5,11 +6,11 @@ import type {
   Skeleton,
   Bone,
   MeshStandardMaterial,
-  WebGLProgramParametersWithUniforms,
 } from "three";
 import type { SceneMesh } from "./types.ts";
 
 import {
+  BufferAttribute,
   Color,
   Group,
   Matrix4,
@@ -67,49 +68,33 @@ function finish<K extends string | number>(
 }
 
 // Preserve the lightness of seams, contact shadows and fold highlights.
-export const clothDye = `
-      float folds=dot(vec3(.2126,.7152,.0722),diffuseColor.rgb);
-      vec3 cloth=coatTone*clamp(folds*12.25,0.,2.76);
-      diffuseColor.rgb=mix(diffuseColor.rgb,cloth,clamp(clothMask,0.,1.)*.936);`;
 function fabric(tinted: MeshStandardMaterial, index: string | number) {
   // Staff uniform swatches are local to their station. Keep the saved
   // and networked profile palette independent of any scripted outfits.
   const dye = new Color(
     (typeof index === "string" ? index : swatches.fabric[index][1])!,
   );
-  tinted.customProgramCacheKey = () => "dyed-outerwear";
-  tinted.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-    shader.uniforms.coatTone = { value: dye };
-    shader.vertexShader =
-      "attribute float _cloth;\nvarying float clothMask;\n" +
-      shader.vertexShader.replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\nclothMask = _cloth;",
-      );
-    shader.fragmentShader =
-      "uniform vec3 coatTone;\nvarying float clothMask;\n" +
-      shader.fragmentShader.replace(
-        "#include <map_fragment>",
-        `#include <map_fragment>
-${clothDye}`,
-      );
-  };
+  tinted.onBeforeCompile = own("walkerCloth", {
+    values: new Float32Array([...dye.toArray(), 0]),
+    extra: perVertex("_cloth", 255),
+  });
 }
 // The curl mesh uses intersecting, double-sided strips. Light both sides
 // from the crown's ellipsoid instead of exposing dark bands on the backs
 // of strips. Use the shared normalized head space before skinning.
-export function curlNormals(shader: WebGLProgramParametersWithUniforms) {
-  shader.vertexShader = shader.vertexShader.replace(
-    "#include <beginnormal_vertex>",
-    `#include <beginnormal_vertex>
-    if (uv.y < 2.0 / 3.0)
-      objectNormal = normalize((position - vec3(0., .762, -.024)) * vec3(1.47, 1., 1.));`,
-  );
-  shader.fragmentShader = shader.fragmentShader.replace(
-    "#include <normal_fragment_begin>",
-    `#include <normal_fragment_begin>
-    if (vMapUv.y < 2.0 / 3.0) normal *= faceDirection;`,
-  );
+export function roundCurls(geometry: BufferGeometry) {
+  const { position, normal, uv } = geometry.attributes;
+  const at = new Vector3();
+  const round = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i++) {
+    at.fromBufferAttribute(normal, i);
+    if (uv.getY(i) < 2 / 3) {
+      at.fromBufferAttribute(position, i);
+      at.set(at.x * 1.47, at.y - 0.762, at.z + 0.024).normalize();
+    }
+    at.toArray(round, i * 3);
+  }
+  geometry.setAttribute("normal", new BufferAttribute(round, 3));
 }
 function hair(
   tinted: MeshStandardMaterial,
@@ -117,25 +102,10 @@ function hair(
   { median, curls }: HairSource,
 ) {
   const tint = new Color(hairColours[index][1]!);
-  tinted.customProgramCacheKey = () => (curls ? "dyed-curls" : "dyed-hair");
-  tinted.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-    if (curls) curlNormals(shader);
-    shader.uniforms.hairTint = { value: tint };
-    shader.uniforms.hairLight = { value: median };
-    // The lower third of the cutout texture contains only the brows.
-    // Recolour in linear space before lighting and preserve the alpha mask.
-    shader.fragmentShader =
-      "uniform vec3 hairTint;\nuniform float hairLight;\n" +
-      shader.fragmentShader.replace(
-        "#include <map_fragment>",
-        `#include <map_fragment>
-      if (vMapUv.y < 2.0 / 3.0) {
-        float lightness = dot(vec3(.2126,.7152,.0722), diffuseColor.rgb);
-        float strand = sqrt(max(lightness / hairLight, 0.0));
-        diffuseColor.rgb = hairTint * clamp(strand, .12, 2.3);
-      }`,
-      );
-  };
+  tinted.onBeforeCompile = own("walkerHair", {
+    values: new Float32Array([...tint.toArray(), median]),
+    b: curls ? 1 : 0,
+  });
 }
 function parts(scene: Object3D) {
   const meshes: SceneMesh[] = [];
@@ -177,7 +147,6 @@ export function actorLibrary(
     delayed = new Map<number, number>();
   const queue: number[] = [];
   let inFlight = 0,
-    register: (root: Object3D) => void,
     prepare: (group: Group) => Promise<unknown> | undefined;
   const originals = parts(local.scene);
   const meshCache = new WeakMap<
@@ -203,7 +172,8 @@ export function actorLibrary(
         if (hair.ponytail && id & 1) fitPonytail(mesh.geometry);
         if (hair.curls) {
           mesh.material.roughness = 0.82;
-          mesh.material.onBeforeCompile = curlNormals;
+          mesh.material.onBeforeCompile = own("curls");
+          roundCurls(mesh.geometry);
         }
       }
     }
@@ -375,7 +345,6 @@ export function actorLibrary(
       for (const mesh of views) mesh.removeFromParent();
       views = bindings(target, style as number, custom);
       for (const mesh of views) parent.add(mesh);
-      register?.(scene);
       return true;
     }
     function warm(style = look) {
@@ -387,7 +356,6 @@ export function actorLibrary(
       const group = new Group();
       for (const mesh of bindings(target, style as number, custom))
         if (!mesh.parent) group.add(mesh);
-      register?.(group);
       prepare(group)?.catch?.(() => {});
       group.clear();
     }
@@ -422,11 +390,7 @@ export function actorLibrary(
     available(look: Look) {
       return loaded(actorId(look)) && loaded(outfitId(look));
     },
-    bind(
-      fn: (root: Object3D) => void,
-      compile: (group: Group) => Promise<unknown> | undefined,
-    ) {
-      register = fn;
+    bind(compile: (group: Group) => Promise<unknown> | undefined) {
       prepare = compile;
     },
     preload() {

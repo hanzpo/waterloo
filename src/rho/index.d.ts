@@ -1,7 +1,7 @@
 import * as T from "three";
 import { type Engine } from "./rho.js";
 import type { FromMaker, ToMaker } from "./messages.js";
-import { Materials, type Shape, Shapes, type Worn } from "./objects.js";
+import { Materials, type OwnShading, type Shape, Shapes, type Worn } from "./objects.js";
 import { Textures } from "./textures.js";
 export type { OwnShading } from "./objects.js";
 export type Room = {
@@ -24,7 +24,7 @@ export type Options = {
     room: Room;
     /** For each texture size, how many plain ones and how many sRGB ones fit. */
     textures: Record<number, [plain: number, srgb: number]>;
-    /** WGSL with `own_shading`, for materials that have `userData.rho`. */
+    /** WGSL with `own_shading`, `own_alpha` and `own_move`, for materials that have an `OwnShading`. */
     shading?: string;
     /** Most bytes that go to the GPU in one frame. */
     budget?: number;
@@ -40,6 +40,13 @@ export type Look = {
     sharpen: number;
     grain: number;
     own: [number, number, number, number];
+};
+/** A box with light that was worked out before. `gain` goes to the light, and `weight` mixes it in. */
+export type RoomLight = {
+    low: [number, number, number];
+    size: [number, number, number];
+    weight: number;
+    gain: number;
 };
 type Placed = {
     object: T.Mesh;
@@ -99,6 +106,9 @@ export declare class RhoRenderer {
     setSize(width: number, height: number): void;
     /** `curve` turns linear light into a finished sRGB colour. */
     setFilm(curve: (r: number, g: number, b: number) => [number, number, number]): void;
+    /** Four bytes for each texel. Each colour is the square root of a quarter of the light. */
+    setRoomTexels(slot: 0 | 1, [width, height, depth]: [number, number, number], texels: Uint8Array): void;
+    setRooms(rooms: [RoomLight, RoomLight]): void;
     render(scene: T.Scene, camera: T.PerspectiveCamera): void;
     light(camera: T.PerspectiveCamera): void;
     walk(object: T.Object3D, layers: T.Layers): void;
@@ -116,6 +126,7 @@ export declare class RhoRenderer {
             shape: Shape;
             worn: Worn;
             colored: boolean;
+            each: OwnShading["each"];
         }[];
         waits: boolean;
     };

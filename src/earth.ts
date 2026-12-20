@@ -1,3 +1,4 @@
+import { own } from "./rho-own.ts";
 import type { Build } from "./build.ts";
 import { driveWest, driveStart } from "./museum-lane-grade.ts";
 import { museumLane } from "./museum-lane.ts";
@@ -71,14 +72,7 @@ export function scienceCourt(b: Build) {
   interlock.name = "Physics Walk interlock";
   interlock.normalScale.setScalar(0.34);
   interlock.color.setRGB(2.64, 3.13, 3.469);
-  interlock.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <map_fragment>",
-      `#include <map_fragment>
-      float value = dot(diffuseColor.rgb, vec3(.399,.432,.169));
-      diffuseColor.rgb = vec3(.138,.139,.133) + .719*mix(vec3(value),diffuseColor.rgb,.209);`,
-    );
-  };
+  interlock.onBeforeCompile = own("interlock");
   museumLane(b, interlock);
   arcadePlanting(b);
   passagePaving(b, interlock);

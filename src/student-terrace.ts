@@ -1,7 +1,7 @@
+import { own } from "./rho-own.ts";
 import type { Build } from "./build.ts";
 import type { Flight } from "./levels.ts";
 import * as T from "three";
-import { acousticTile } from "./acoustic.ts";
 import { PI, textures as t } from "./build.ts";
 import { maple } from "./door-panels.ts";
 import { staircase } from "./staircase.ts";
@@ -121,7 +121,7 @@ export function servicePassage(b: Build) {
   // turns to follow the curve of the earlier building below the glass.
   desk(b, -29.897, -150.653, 3.483, 0, 4, 0xb4ada3);
   const tile = new T.MeshStandardMaterial({ color: 0xe9e6dc, roughness: 0.89 });
-  tile.onBeforeCompile = acousticTile;
+  tile.onBeforeCompile = own("acousticTile");
   b.floor(
     [
       [-34.833, -153.229],

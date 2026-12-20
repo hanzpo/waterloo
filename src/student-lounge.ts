@@ -1,5 +1,5 @@
+import { own } from "./rho-own.ts";
 import type { Build } from "./build.ts";
-import { acousticTile } from "./acoustic.ts";
 import * as T from "three";
 import { PI, canvas } from "./build.ts";
 import { maple } from "./door-panels.ts";
@@ -223,7 +223,7 @@ function canopy(b: Build) {
     color: 0xe8e5db,
     roughness: 0.898,
   });
-  acoustic.onBeforeCompile = acousticTile;
+  acoustic.onBeforeCompile = own("acousticTile");
   b.floor([...edge, ...inner.reverse()], 2.831, acoustic, [], true);
   for (let j = 1; j < stations.length; j++) {
     const a = edge[j - 1],

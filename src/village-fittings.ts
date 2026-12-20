@@ -81,11 +81,7 @@ function westCourt(b: Build, sign: MeshStandardMaterial) {
     b.box(x, y + 1.7, s, 0.372, 0.54, 0.051, 0xe6e6dc);
     const u = s + 0.044 * side;
     b.face(
-      corners.map(([a, c]) => [
-        x + side * a * 0.157,
-        y + 1.744 + c * 0.157,
-        u,
-      ]),
+      corners.map(([a, c]) => [x + side * a * 0.157, y + 1.744 + c * 0.157, u]),
       sign,
       [
         [0, 0],

@@ -540,11 +540,11 @@ export function furnitureDetail(world: World) {
   const tube = new T.CylinderGeometry(0.5, 0.5, 1, 6);
   const box = new T.BoxGeometry();
   const ranges: {
-      mesh: SceneMesh;
-      bounds: T.Box3;
-      original: T.BufferGeometry;
-      lod: T.BufferGeometry;
-    }[] = [];
+    mesh: SceneMesh;
+    bounds: T.Box3;
+    original: T.BufferGeometry;
+    lod: T.BufferGeometry;
+  }[] = [];
   world.group.updateMatrixWorld(true);
   world.group.traverse((mesh) => {
     if (!mesh.isInstancedMesh || !mesh.boundingBox) return;

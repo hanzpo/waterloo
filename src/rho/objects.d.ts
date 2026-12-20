@@ -2,13 +2,38 @@ import * as T from "three";
 import type { Engine } from "./rho.js";
 import type { MeshJob } from "./messages.js";
 import type { Textures } from "./textures.js";
-/** Set `material.userData.rho` to one of these to choose a shading from the WGSL that the game gave. */
+/** Chooses a shading from the WGSL that the game gave. It is in `userData.rho`, or in `rho` of `onBeforeCompile`. */
 export type OwnShading = {
-    kind: number;
+    kind?: number;
     a?: number;
     b?: number;
+    /** Light also comes through from the other side. */
     thin?: boolean;
+    /** Numbers for `own_values`, four in each group. `own_a` is the first group. */
+    values?: Float32Array;
+    /** A picture in the place of the emissive one. */
+    map?: T.Texture | null;
+    /** A picture that isn't a colour, in the place of the occlusion, roughness and metalness. */
+    data?: T.Texture | null;
+    /** Four bytes for each vertex, for `extra` in the shading. */
+    extra?: (geometry: T.BufferGeometry) => Uint8Array;
+    /** A number from 0 to 1 for each instance. The shading reads it from `tint.a`. */
+    each?: (mesh: T.Mesh, instance: number) => number;
 };
+export declare const shadingOf: (material: T.Material) => OwnShading | undefined;
+/** Places in the list of numbers that the game's shading reads. */
+declare class Values {
+    used: number;
+    free: Map<number, number[]>;
+    held: Map<T.Material<T.MaterialEventMap>, {
+        first: number;
+        values: Float32Array;
+    }>;
+    engine: Engine;
+    constructor(engine: Engine);
+    put(material: T.Material, values: Float32Array): number;
+    drop(material: T.Material): void;
+}
 type Standard = T.MeshStandardMaterial & T.MeshBasicMaterial;
 export type Worn = {
     index: number;
@@ -25,6 +50,7 @@ export declare class Materials {
     nextWords: Uint32Array<ArrayBuffer>;
     engine: Engine;
     textures: Textures;
+    values: Values;
     constructor(engine: Engine, textures: Textures);
     /** Returns nothing while a texture is still on its way. `turn` grows when objects must be set again. */
     wear(material: T.Material, frame: number): Worn | undefined;
@@ -61,7 +87,7 @@ export declare class Shapes {
     engine: Engine;
     constructor(engine: Engine);
     /** Returns the meshes for this part of the geometry, or nothing while they are not on the GPU yet. */
-    find(geometry: T.BufferGeometry, start: number, count: number, uv: T.Matrix3 | undefined, flip: boolean, inside: boolean, metres: number): Shape | undefined;
+    find(geometry: T.BufferGeometry, start: number, count: number, uv: T.Matrix3 | undefined, flip: boolean, inside: boolean, metres: number, own?: OwnShading): Shape | undefined;
     arrive(bytes: Uint8Array, meshes: {
         key: number;
         first: number;

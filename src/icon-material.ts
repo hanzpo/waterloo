@@ -1,3 +1,4 @@
+import { own } from "./rho-own.ts";
 import type { Painter } from "./types.ts";
 import type { CanvasTexture } from "three";
 import { DoubleSide, MeshStandardMaterial } from "three";
@@ -83,13 +84,7 @@ export function iconMaterial(
     stone.roughness = 0.32;
     stone.aoMapIntensity = 0.09;
     stone.roughnessMap = null;
-    stone.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <map_fragment>",
-        `#include <map_fragment>
-        diffuseColor.rgb = .16 * diffuseColor.rgb + vec3(.676,.683,.691);`,
-      );
-    };
+    stone.onBeforeCompile = own("ivoryStone");
     return stone;
   }
   if (name === "ICON soffit light") {
@@ -120,20 +115,7 @@ export function iconMaterial(
     const finish = t.pebbled.clone();
     const light = name === "ICON glazed ivory";
     finish.color.set(light ? 0xe8e3dd : grey ? 0x898790 : 0x3f3b40);
-    finish.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <map_fragment>",
-        `
-      vec3 fleck = texture2D(map,vMapUv).rgb;
-      float level = dot(fleck,vec3(.24,.65,.11));
-      vec2 course = vec2(vMapUv.x*7., vMapUv.y*19.);
-      vec2 blur = max(vec2(.0001),fwidth(course));
-      course.x += mod(floor(course.y),2.)*.5;
-      vec2 seam = abs(fract(course+.5)-.5);
-      vec2 joint = (1.-smoothstep(vec2(.002),vec2(.024,.052)+.6*blur,seam))*(1.-smoothstep(vec2(.25),vec2(.98),blur));
-      diffuseColor.rgb *= (.863+.548*level)-.327*max(joint.x,joint.y);`,
-      );
-    };
+    finish.onBeforeCompile = own("iconBrick");
     finish.normalScale.setScalar(0.19);
     return finish;
   }

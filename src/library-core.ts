@@ -1,3 +1,4 @@
+import { own } from "./rho-own.ts";
 import { rectangle as rect } from "./plan.ts";
 import type { Build } from "./build.ts";
 import type { Walls } from "./motion.ts";
@@ -8,7 +9,6 @@ import { serviceFront } from "./porter-fixed.ts";
 import * as T from "three";
 import { PI, textures as t } from "./build.ts";
 import { taskLight } from "./student-room.ts";
-import { acousticTile } from "./acoustic.ts";
 import {
   wells,
   stairRuns,
@@ -23,7 +23,7 @@ const chalk = 0xebe7d9,
   base = 0x4a4341;
 const liftHole = rect(54.064, 187.962, 56.283, 193.687);
 const tile = new T.MeshStandardMaterial({ color: 0xdcd9cf, roughness: 0.814 });
-tile.onBeforeCompile = acousticTile;
+tile.onBeforeCompile = own("acousticTile");
 let vinyl: T.MeshStandardMaterial,
   timber: T.MeshStandardMaterial,
   polished: T.MeshStandardMaterial;

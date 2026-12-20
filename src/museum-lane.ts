@@ -1,7 +1,5 @@
-import type {
-  MeshStandardMaterial,
-  WebGLProgramParametersWithUniforms,
-} from "three";
+import { own } from "./rho-own.ts";
+import type { MeshStandardMaterial } from "three";
 import type { Build } from "./build.ts";
 import { textures as t } from "./build.ts";
 import {
@@ -19,20 +17,7 @@ export function serviceAsphalt() {
   if (known) return known;
   const drive = t.road.clone();
   drive.name = "EIT service asphalt";
-  drive.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <map_fragment>",
-      `#include <map_fragment>
-      vec3 p=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
-      float lane=p.x-202.294-.017*min(0.,p.z-22.)+.031*max(0.,p.z-22.);
-      float wheel=abs(abs(lane)-.861);
-      float track=1.-smoothstep(.031,.218,wheel);
-      float dust=smoothstep(12.,26.,p.z)*(1.-smoothstep(55.,67.,p.z));
-      vec3 worn=vec3(.051,.049,.048)+diffuseColor.rgb*vec3(1.367,1.344,1.281);
-      float fade=smoothstep(-17.82,-8.11,p.z)*(1.-smoothstep(65.,77.,p.z));
-      diffuseColor.rgb=mix(diffuseColor.rgb,worn*(1.-track*dust*.226),fade);`,
-    );
-  };
+  drive.onBeforeCompile = own("serviceAsphalt");
   paving.set(t.road, drive);
   return drive;
 }
@@ -41,19 +26,7 @@ export function serviceAsphalt() {
 // outside the museum. Keep the wear on the grass surface itself.
 function verge() {
   const grass = t.grass.clone();
-  // Save the lawn shader before each material gets its own probe lighting.
-  const lawn = t.grass.onBeforeCompile;
-  grass.onBeforeCompile = (shader) => {
-    (lawn as (shader: WebGLProgramParametersWithUniforms) => void)(shader);
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <map_fragment>",
-      `#include <map_fragment>
-       float path=abs(lawn.x-196.734-.046*lawn.y+.168*sin(lawn.y*.34));
-       float grit=lawnNoise(lawn*8.)*.179+lawnNoise(lawn*1.43)*.17;
-       float wear=1.-smoothstep(.042,.304,path+grit-.177);
-       diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(2.76,1.14,1.35)+vec3(.053,.024,.011),wear);`,
-    );
-  };
+  grass.onBeforeCompile = own("verge");
   return grass;
 }
 

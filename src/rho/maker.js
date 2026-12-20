@@ -176,6 +176,32 @@ var Engine = class _Engine {
     wasm.engine_resize(this.__wbg_ptr, width, height);
   }
   /**
+   * The texels of one of the two boxes of room light, four bytes each.
+   * @param {number} slot
+   * @param {number} width
+   * @param {number} height
+   * @param {number} depth
+   * @param {Uint8Array | number[]} texels
+   */
+  room_texels(slot, width, height, depth, texels) {
+    const val2 = +slot;
+    const val3 = +width;
+    const val4 = +height;
+    const val5 = +depth;
+    const ptr0 = passArray8ToWasm0(texels, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    wasm.engine_room_texels(this.__wbg_ptr, val2, val3, val4, val5, ptr0, len0);
+  }
+  /**
+   * The low corner, weight, size and gain of both boxes.
+   * @param {Float32Array | number[]} v
+   */
+  rooms(v) {
+    const ptr0 = passArrayF32ToWasm0(v, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    wasm.engine_rooms(this.__wbg_ptr, ptr0, len0);
+  }
+  /**
    * 12 numbers for each bone: the rows of its matrix.
    * @param {Float32Array | number[]} rows
    */
@@ -262,6 +288,17 @@ var Engine = class _Engine {
     wasm.engine_unload(this.__wbg_ptr, part);
   }
   /**
+   * Numbers for the game's own shading, four in each group.
+   * @param {number} first
+   * @param {Float32Array | number[]} values
+   */
+  values(first, values) {
+    const val2 = +first;
+    const ptr0 = passArrayF32ToWasm0(values, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    wasm.engine_values(this.__wbg_ptr, val2, ptr0, len0);
+  }
+  /**
    * @param {number} id
    * @param {number} mip
    * @param {number} row
@@ -301,11 +338,12 @@ var Maker = class {
    * @param {Uint32Array | number[]} colors
    * @param {Uint8Array | number[]} joints
    * @param {Uint8Array | number[]} weights
+   * @param {Uint8Array | number[]} extra
    * @returns {number}
    */
-  add(name, metres, indices2, positions, normals, uvs, tangents, colors2, joints, weights2) {
-    const val10 = +metres;
-    let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6, ptr7, len7, ptr8, len8;
+  add(name, metres, indices2, positions, normals, uvs, tangents, colors2, joints, weights2, extra) {
+    const val11 = +metres;
+    let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6, ptr7, len7, ptr8, len8, ptr9, len9;
     try {
       ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
       len0 = WASM_VECTOR_LEN;
@@ -325,7 +363,12 @@ var Maker = class {
       len7 = WASM_VECTOR_LEN;
       ptr8 = passArray8ToWasm0(weights2, wasm.__wbindgen_malloc);
       len8 = WASM_VECTOR_LEN;
+      ptr9 = passArray8ToWasm0(extra, wasm.__wbindgen_malloc);
+      len9 = WASM_VECTOR_LEN;
     } catch (e) {
+      if (ptr9) {
+        wasm.__wbindgen_free(ptr9, len9 * 1, 1);
+      }
       if (ptr8) {
         wasm.__wbindgen_free(ptr8, len8 * 1, 1);
       }
@@ -355,7 +398,7 @@ var Maker = class {
       }
       throw e;
     }
-    const ret = wasm.maker_add(this.__wbg_ptr, ptr0, len0, val10, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6, ptr7, len7, ptr8, len8);
+    const ret = wasm.maker_add(this.__wbg_ptr, ptr0, len0, val11, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6, ptr7, len7, ptr8, len8, ptr9, len9);
     return ret >>> 0;
   }
   /**
@@ -1622,11 +1665,11 @@ function __wbg_get_imports() {
       return ret;
     },
     __wbindgen_generic_0000000000000003: function(arg0, arg1) {
-      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__35);
+      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__38);
       return ret;
     },
     __wbindgen_generic_0000000000000004: function(arg0, arg1) {
-      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__36);
+      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__39);
       return ret;
     },
     __wbindgen_generic_0000000000000005: function(arg0) {
@@ -1667,14 +1710,14 @@ function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bin
     throw takeFromExternrefTable0(ret[0]);
   }
 }
-function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__35(arg0, arg1, arg2) {
-  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__35(arg0, arg1, arg2);
+function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__38(arg0, arg1, arg2) {
+  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__38(arg0, arg1, arg2);
   if (ret[1]) {
     throw takeFromExternrefTable0(ret[0]);
   }
 }
-function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__36(arg0, arg1, arg2) {
-  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__36(arg0, arg1, arg2);
+function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__39(arg0, arg1, arg2) {
+  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__39(arg0, arg1, arg2);
   if (ret[1]) {
     throw takeFromExternrefTable0(ret[0]);
   }
@@ -2095,7 +2138,8 @@ function meshes(jobs) {
       floats(list.tangent, 4),
       bent ? NO_WORDS : colors(list.color),
       bent ? Uint8Array.from(floats(list.skinIndex, 4)) : NO_BYTES,
-      bent ? weights(list.skinWeight) : NO_BYTES
+      bent ? weights(list.skinWeight) : NO_BYTES,
+      job.extra ?? NO_BYTES
     );
     made.push({ key: job.key, first, count });
     if (count > 400) console.log(`rho: ${job.name} has ${count} blocks, ${indices(job).length / 3} triangles`);

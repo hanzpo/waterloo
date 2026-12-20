@@ -53,6 +53,14 @@ export class Engine {
     remove_texture(id: number): void;
     resize(width: number, height: number): void;
     /**
+     * The texels of one of the two boxes of room light, four bytes each.
+     */
+    room_texels(slot: number, width: number, height: number, depth: number, texels: Uint8Array | number[]): void;
+    /**
+     * The low corner, weight, size and gain of both boxes.
+     */
+    rooms(v: Float32Array | number[]): void;
+    /**
      * 12 numbers for each bone: the rows of its matrix.
      */
     set_bones(rows: Float32Array | number[]): void;
@@ -72,6 +80,10 @@ export class Engine {
     sky(width: number, height: number, texels: Float32Array | number[], light: Float32Array | number[]): void;
     step(bytes: number): void;
     unload(part: number): void;
+    /**
+     * Numbers for the game's own shading, four in each group.
+     */
+    values(first: number, values: Float32Array | number[]): void;
     write_texture(id: number, mip: number, row: number, bytes: Uint8Array | number[]): void;
 }
 
@@ -85,7 +97,7 @@ export class Maker {
      * Adds geometry. A long one becomes several meshes. Returns how many.
      * Lists that are empty are left out, and `colors` and `joints` are never used together.
      */
-    add(name: string, metres: number, indices: Uint32Array | number[], positions: Float32Array | number[], normals: Float32Array | number[], uvs: Float32Array | number[], tangents: Float32Array | number[], colors: Uint32Array | number[], joints: Uint8Array | number[], weights: Uint8Array | number[]): number;
+    add(name: string, metres: number, indices: Uint32Array | number[], positions: Float32Array | number[], normals: Float32Array | number[], uvs: Float32Array | number[], tangents: Float32Array | number[], colors: Uint32Array | number[], joints: Uint8Array | number[], weights: Uint8Array | number[], extra: Uint8Array | number[]): number;
     finish(): Uint8Array;
     meshes(): number;
     constructor();
@@ -106,7 +118,7 @@ export function make_mips(width: number, height: number, rgba: Uint8Array | numb
  * `room` is how many vertices, triangles, clusters, meshes, objects, materials and skin records fit,
  * then the most clusters and triangles in one view, then moving objects and bones.
  */
-export function open(canvas: HTMLCanvasElement, shelves: Uint32Array | number[], room: Uint32Array | number[], shading: string): Promise<Engine>;
+export function open(canvas: HTMLCanvasElement, shelves: Uint32Array | number[], room: Uint32Array | number[], shading?: string | null): Promise<Engine>;
 
 export function open_bc7(width: number, height: number, blocks: Uint8Array | number[]): Uint8Array;
 
@@ -132,6 +144,8 @@ export interface InitOutput {
     readonly engine_remove_objects: (a: number, b: number, c: number) => void;
     readonly engine_remove_texture: (a: number, b: number) => void;
     readonly engine_resize: (a: number, b: number, c: number) => void;
+    readonly engine_room_texels: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly engine_rooms: (a: number, b: number, c: number) => void;
     readonly engine_set_bones: (a: number, b: number, c: number) => void;
     readonly engine_set_material: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly engine_set_moving: (a: number, b: number, c: number) => number;
@@ -139,10 +153,11 @@ export interface InitOutput {
     readonly engine_sky: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly engine_step: (a: number, b: number) => void;
     readonly engine_unload: (a: number, b: number) => void;
+    readonly engine_values: (a: number, b: number, c: number, d: number) => void;
     readonly engine_write_texture: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly film_inputs: () => [number, number];
     readonly make_mips: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number];
-    readonly maker_add: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number, s: number, t: number) => number;
+    readonly maker_add: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number, s: number, t: number, u: number, v: number) => number;
     readonly maker_finish: (a: number) => [number, number, number, number];
     readonly maker_meshes: (a: number) => number;
     readonly maker_new: () => number;
@@ -151,8 +166,8 @@ export interface InitOutput {
     readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___js_sys_f642190784f24b55___Function_fn_wasm_bindgen_771783d6aba40865___JsValue_____wasm_bindgen_771783d6aba40865___sys__Undefined___js_sys_f642190784f24b55___Function_fn_wasm_bindgen_771783d6aba40865___JsValue_____wasm_bindgen_771783d6aba40865___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
     readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___JsValue__core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true_: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__35: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__36: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__38: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__39: (a: number, b: number, c: any) => [number, number];
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;

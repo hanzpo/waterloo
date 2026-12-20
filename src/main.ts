@@ -1,4 +1,3 @@
-import type { Object3D } from "three";
 import type { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { LoadedCampus } from "./mobile-campus.ts";
 import type { Campus, Detail } from "./types.ts";
@@ -151,11 +150,7 @@ function furnish(loader: GLTFLoader) {
 }
 
 // Builds the campus, its vehicles and everything in it that moves.
-function buildWorld(
-  loader: GLTFLoader,
-  { data, campus, trees }: Parts,
-  register: (chairs: Object3D) => void,
-) {
+function buildWorld(loader: GLTFLoader, { data, campus, trees }: Parts) {
   const { scene } = game;
   const world = game.set("world", outdoors(data, { city: true }));
   const details = (world.details ??= []);
@@ -191,10 +186,8 @@ function buildWorld(
     }),
   );
   town.events.struck = knockTown;
-  const math = installMath(
-    world,
-    () => loader.loadAsync(asset("/art/comfy-chair.glb")),
-    register,
+  const math = installMath(world, () =>
+    loader.loadAsync(asset("/art/comfy-chair.glb")),
   );
   const library = installLibrary(world);
   game.set("lifts", installCampusLifts(world, library));
@@ -329,12 +322,12 @@ function buildPeople(loader: GLTFLoader, { rig, portrait, lime }: Parts) {
   );
   const avatar = game.set("avatar", cast.make(p.appearance!, true));
   game.set("pose", human(scene, avatar, p, scooters, camera));
-  const wash = bounce(scene);
-  cast.bind(wash.register, surface.precompile!);
+  const wash = bounce(scene, game.renderer);
+  cast.bind(surface.precompile!);
   game.traffic.loadBuses(loader, cast).catch((error: unknown) => {
     console.error("GRT vehicle unavailable", error);
   });
-  const staff = recreation(world, loader, cast, wash.register);
+  const staff = recreation(world, loader, cast);
   game.set(
     "coffee",
     counterService({
@@ -354,21 +347,19 @@ function buildPeople(loader: GLTFLoader, { rig, portrait, lime }: Parts) {
       pay: (item) => accepted(funds.buyCoffee(item)),
       waiting: () => funds.coffee,
       collect: () => accepted(funds.collect()),
-      light: wash.register,
     }),
   );
   cast.preload();
   return { wash, staff };
 }
 
-function fillCampus({ data }: Parts, { wash }: Loop) {
+function fillCampus({ data }: Parts) {
   const { world, cast, camera, network, doors } = game;
   roadPaths(data.paths);
   game.set(
     "walkers",
     crowd(world.group, cast, p, mobileGraphics, world.walls, hitByPedestrian, {
       camera,
-      light: wash.register,
       paths: data.paths,
       buildings: data.buildings,
       trips: world.track.trips,
@@ -394,24 +385,16 @@ async function init() {
   $("save").onclick = saveProgress;
   await openAccount(profile);
   const parts = await loadParts(loader);
-  let wash: Loop["wash"] | undefined;
-  const { train, halls } = buildWorld(loader, parts, (chairs) =>
-    wash?.register(chairs),
-  );
+  const { train, halls } = buildWorld(loader, parts);
   startCrashFeel();
   const people = buildPeople(loader, parts);
-  wash = people.wash;
   connect(() => talk);
   const talk = chat();
   openCourts(talk);
   const loop: Loop = { ...people, light, gate, hitch, halls };
   const { world, scene, camera, renderer, network, traffic } = game;
-  const { signs } = game,
-    { register } = wash;
-  parts.campus.bind?.((model) => {
-    register(model);
-    signs.register(model);
-  }, signs.release);
+  const { signs } = game;
+  parts.campus.bind?.(signs.register, signs.release);
   for (const model of parts.campus.models?.() ?? []) signs.register(model);
   bindPrompts();
   game.set(
@@ -433,7 +416,7 @@ async function init() {
   $("fps").hidden = !graphics.fps;
   bindControls(talk);
   firstPicture(loop);
-  fillCampus(parts, loop);
+  fillCampus(parts);
   refreshVisibility();
   world.sight(mobileGraphics, focus);
   await train;

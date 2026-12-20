@@ -1,8 +1,5 @@
-import type {
-  WebGLProgramParametersWithUniforms,
-  CanvasTexture,
-  MeshStandardMaterial,
-} from "three";
+import { own } from "./rho-own.ts";
+import type { CanvasTexture, MeshStandardMaterial } from "three";
 import type { SceneMesh } from "./types.ts";
 import { DoubleSide } from "three";
 import { canvas } from "./build.ts";
@@ -231,118 +228,26 @@ function cpa() {
   image.flipY = false;
   return image;
 }
-function cpaMark(shader: WebGLProgramParametersWithUniforms) {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    "#include <map_fragment>",
-    `vec4 ink = texture2D(map, vMapUv);
-     diffuseColor = mix(diffuseColor, vec4(ink.rgb,.974),ink.a);`,
-  );
-}
+const cpaMark = own("cpaMark");
 
-function print(shader: WebGLProgramParametersWithUniforms) {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    "#include <map_fragment>",
-    `float ink = texture2D(map, vMapUv).r;
-     diffuseColor = mix(diffuseColor, vec4(.985,.988,1.,.965),ink);`,
-  );
-}
-
-// Alternate the grain direction in the square carpet tiles on the
-// Study Deck. The Project Cube uses a warmer palette of the same tiles.
-function weave(shader: WebGLProgramParametersWithUniforms) {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    "#include <map_fragment>",
-    `vec2 tile = vMapUv * 1.62;
-     vec2 cell = floor(tile);
-     float k = mod(dot(cell,vec2(23.,31.)) + mod(cell.y * cell.x, 11.), 19.);
-     vec2 grain = mod(k,2.) < 1. ? tile.xy : tile.yx;
-     float stripe = sin(51. * grain.x + sin(8.*grain.x));
-     stripe *= 1.-smoothstep(.02,.14,fwidth(tile.x) + fwidth(tile.y));
-     vec3 fibre = vec3(1. + .13*stripe);
-     #ifdef FINANCE_LAB
-       float gold = step(.36,fract(3. * tile.x + .17*k));
-       fibre *= mix(vec3(.76,.71,.56), vec3(1.25,1.01,.047), max(.9 * gold, step(12., k)));
-     #elif defined(PROJECT_CUBE)
-       fibre *= k < 5. ? vec3(.96,.22,.162) : k < 11. ? vec3(1.19,.52,.27) : vec3(1.26,.84,.387);
-     #else
-       fibre *= k < 4. ? vec3(.52,.52,.53) : k < 9. ? vec3(1.09,.898,.505) :
-                k < 14. ? vec3(.557,.809,.986) : vec3(1.023,1.004,.965);
-     #endif
-     diffuseColor.rgb *= texture2D(map,grain).rgb * fibre;`,
-  );
-}
+const print = own("print");
 
 // Profiles run horizontally around the Don Craig Atrium and the CPA
 // lecture theatre. Fade a groove out once it is smaller than one pixel.
-function battens(shader: WebGLProgramParametersWithUniforms) {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    "#include <map_fragment>",
-    `diffuseColor *= texture2D(map,vMapUv.yx * vec2(.441,.931));
-    float pitch = vMapUv.y * 29.46;
-    float f = max(.001, fwidth(pitch));
-    float d = fract(pitch + .5) - .5;
-    float shadow = 1. - smoothstep(.049 - f*.53, .117 + f*.53, abs(d));
-    float lip = 1. - smoothstep(0.,.091 + f*.47,abs(d-.157));
-    float profile = mix(.901, 1. - .746*shadow + .263*lip, 1.-smoothstep(.24,.95,f));
-    diffuseColor.rgb = profile * (diffuseColor.rgb + vec3(.158,.103,.038));`,
-  );
-}
+const battens = own("battens");
 
 // A few millimetres of light mortar pick out the ribbed grey block at
 // the lecture entrances. Keep the surrounding red brick independent.
-function blockwork(shader: WebGLProgramParametersWithUniforms) {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    "#include <map_fragment>",
-    `#include <map_fragment>
-    vec2 joint = vMapUv * vec2(3.865,15.46);
-    vec2 fw = max(vec2(.00001), fwidth(joint));
-    joint.x += .5 * mod(floor(joint.y),2.);
-    vec2 distanceToEdge = abs(fract(joint+.5)-.5);
-    vec2 line = 1. - smoothstep(vec2(.003,.011)-fw*.49,vec2(.011,.042)+fw*.49,distanceToEdge);
-    line *= min(vec2(1.),vec2(.014,.052)/fw);
-    diffuseColor.rgb *= .872 + .038 * mod(floor(joint.y),6.);
-    diffuseColor.rgb += vec3(.067,.061,.056) * max(.43*line.x,line.y);`,
-  );
-}
+const blockwork = own("blockwork");
 
 // Large pale tiles continue from the Hub floor up the Studio wall.
-function limestone(shader: WebGLProgramParametersWithUniforms) {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    "#include <map_fragment>",
-    `#include <map_fragment>
-     vec2 grid = vMapUv * 2.222;
-     vec2 fw = max(vec2(.0001), fwidth(grid));
-     vec2 seam = 1. - smoothstep(vec2(.001) - fw * .55, vec2(.006) + fw * .55, abs(fract(grid + .5) - .5));
-     float tint = mod(2.*floor(grid.x) + 3.*floor(grid.y), 7.) * .011;
-     diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.562,.533,.482),.46) * (1.035 - tint - .21*max(seam.x,seam.y));`,
-  );
-}
+const limestone = own("limestone");
 
 // On the task chairs a single bent surface rolls over the top rail.
 // The small holes fade before their edges would alias in the gallery.
-function webbing(shader: WebGLProgramParametersWithUniforms) {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    "#include <map_fragment>",
-    `vec2 thread = vMapUv * vec2(87., 111.);
-     vec2 d = abs(fract(thread)-.5);
-     float nearSeat = 1. - smoothstep(.29, .98, max(fwidth(thread.x), fwidth(thread.y)));
-     float weave = 1. - .44 * nearSeat * step(.28, min(d.x,d.y));
-     diffuseColor.rgb *= weave;`,
-  );
-}
+const webbing = own("webbing");
 
-function perforations(shader: WebGLProgramParametersWithUniforms) {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    "#include <map_fragment>",
-    `vec2 grid = vMapUv * vec2(15., 7.);
-     vec2 p = abs(fract(grid)-.5);
-     float hole = max(p.x, p.y);
-     float edge = max(fwidth(grid.x),fwidth(grid.y));
-     float fade = 1. - smoothstep(.33, .9, edge);
-     float rim = 1. - smoothstep(.073, .135 + edge*.48, hole);
-     diffuseColor.rgb *= 1. - .86 * rim * fade;`,
-  );
-}
+const perforations = own("perforations");
 
 export function finishHagey(
   o: SceneMesh,
@@ -397,11 +302,14 @@ export function finishHagey(
     name === "Hagey • Cube tiles"
   ) {
     o.material = t.broadloom.clone();
-    if (name === "Hagey • Finance tiles")
-      o.material.defines = { FINANCE_LAB: 1 };
-    if (name === "Hagey • Cube tiles") o.material.defines = { PROJECT_CUBE: 1 };
     o.material.color.setRGB(1.1, 1.1, 1.1);
-    o.material.onBeforeCompile = weave;
+    o.material.onBeforeCompile = own(
+      name === "Hagey • Finance tiles"
+        ? "financeWeave"
+        : name === "Hagey • Cube tiles"
+          ? "cubeWeave"
+          : "deckWeave",
+    );
   } else if (name === "Engineering • ash") {
     o.material.color.setRGB(2.641, 2.584, 2.06);
   } else if (

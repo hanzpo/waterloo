@@ -1,3 +1,4 @@
+import { own } from "./rho-own.ts";
 import type { waterSurface } from "./water-surface.ts";
 import type { Action, Painter } from "./types.ts";
 import type { World } from "./world.ts";
@@ -168,36 +169,7 @@ export function prepare() {
   textures.quartz.normalScale.setScalar(0.35);
   textures.quartz.color.setRGB(1.268, 1.276, 1.251);
   textures.grass.color.setRGB(0.52, 1.1, 0.5);
-  textures.grass.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace("void main() {", "varying vec2 lawn;\nvoid main() {")
-      .replace(
-        "#include <project_vertex>",
-        "#include <project_vertex>\nlawn=(modelMatrix*vec4(transformed,1.)).xz;",
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        "void main() {",
-        `varying vec2 lawn;
-float lawnHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float lawnNoise(vec2 p){
- vec2 i=floor(p),f=fract(p);
- f=f*f*(3.-2.*f);
- return mix(mix(lawnHash(i),lawnHash(i+vec2(1,0)),f.x),mix(lawnHash(i+vec2(0,1)),lawnHash(i+vec2(1,1)),f.x),f.y);
-}
-void main() {`,
-      )
-      .replace(
-        "#include <map_fragment>",
-        `#include <map_fragment>
- float lawnPatch=lawnNoise(lawn*.045)*.6+lawnNoise(lawn*.21)*.4;
- diffuseColor.rgb*=mix(vec3(.74,.86,.66),vec3(1.16,1.1,.8),lawnPatch);`,
-      )
-      .replace(
-        "#include <aomap_fragment>",
-        "#include <aomap_fragment>\n reflectedLight.indirectSpecular*=.4;",
-      );
-  };
+  textures.grass.onBeforeCompile = own("grass");
   textures.herring.normalScale.setScalar(0.287);
   textures.herring.color.setRGB(3.318, 3.38, 3.551);
   textures.marble.normalScale.setScalar(0.72);

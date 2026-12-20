@@ -1,3 +1,4 @@
+import { own } from "./rho-own.ts";
 import type { CityTile, Point } from "./types.ts";
 import * as T from "three";
 import type { Use } from "./property.ts";
@@ -12,168 +13,21 @@ const PLAIN = 0,
   SHOP = 2,
   GARAGE = 3,
   ROOF = 4;
-const cells = `
-  vec2 bay = floor(vMapUv);
-  vec2 local = fract(vMapUv);
-  float row = vFacade.x, floors = vFacade.y;
-  float mode = mod(vFacade.z, 8.0);
-  float phase = floor(vFacade.z / 8.0);
-  float col = 0.0;
-  float shade = 1.0;
-  if (mode == 4.0) {
-    col = row;
-    row = 7.0;
-  } else if (bay.y < 0.0) {
-    col = 7.0;
-    shade = 0.75;
-  } else {
-    bool ground = bay.y == 0.0;
-    bool entry = ground && bay.x == vFacade.w;
-    bool gable = bay.y >= floors;
-    if (entry && mode == 3.0) {
-      col = row == 2.0 ? 5.0 : 6.0;
-      row = 7.0;
-    } else if (entry) {
-      col = mode == 2.0 ? 6.0 : 4.0;
-    } else if (mode == 2.0 && ground) {
-      col = 5.0;
-    } else if (!gable && (mode == 1.0 || mode == 2.0)) {
-      // Keep the bays aligned while varying glazing, blinds and lintels.
-      float pattern = mod(bay.x+phase, 5.0);
-      col = pattern < 2.0 ? 1.0 : pattern < 4.0 ? 2.0 : 3.0;
-      if (row < 4.0 && !ground && col == 2.0) col = 1.0;
-      if (row >= 4.0 && pattern < 1.0) col = 3.0;
-      shade *= 0.94 + 0.06 * fract(phase*.39 + bay.x*.63 + bay.y*.37);
-    }
-    if (gable && row < 4.0 && mod(phase, 3.0)<1.0) row=2.0;
-    // A narrow foundation, a shadow under the eave and a painted fascia.
-    if (ground && !entry && mode != 2.0 && local.y < .085) col=7.0;
-    float edge = floors - vMapUv.y;
-    if (!gable) {
-      shade *= mix(.60, 1.0, smoothstep(.023, .16, edge));
-      if (edge < .034) {
-        row=7.0;
-        col=7.0;
-        shade=1.12;
-      }
-    }
-    shade *= mix(.70, 1.0, smoothstep(.0, .25, vMapUv.y));
-  }
-  // Use derivatives from the unwrapped facade. Adjacent cells may have
-  // unrelated UVs in the atlas, especially at the entry and roof line.
-  vec2 uvCell = (vec2(col,row)*256.0 + 5.0 + vec2(local.x,1.0-local.y)*246.0)/2048.0;
-  vec2 deriv = vec2(246.0,-246.0)/2048.0;
-  vec2 dx = dFdx(vMapUv)*deriv, dy=dFdy(vMapUv)*deriv;
-  vec4 ink = textureGrad(map,uvCell,dx,dy);
-  vec3 face = ink.rgb;
-  vec3 eyeAt = -vViewPosition;
-  vec3 eyeX = dFdx(eyeAt), eyeY = dFdy(eyeAt);
-  vec2 uvX = dFdx(vMapUv), uvY = dFdy(vMapUv);
-  vec4 pane = glassIn(col, row, mode);
-  if (pane.z > 0.0) {
-    vec2 px = vec2(5.0 + local.x * 246.0, 5.0 + (1.0 - local.y) * 246.0);
-    vec2 inside = (px - pane.xy) / pane.zw;
-    float lum = dot(ink.rgb, vec3(0.299, 0.587, 0.114));
-    float glass = step(0.0, min(inside.x, inside.y)) *
-      step(max(inside.x, inside.y), 1.0) * smoothstep(0.42, 0.2, lum);
-    if (glass > 0.0) {
-      float kind = col == 5.0 ? 2.0 : row >= 4.0 ? 1.0 : 0.0;
-      vec3 room = roomBehind(eyeAt, eyeX, eyeY, uvX, uvY, bay, phase, kind);
-      face = mix(ink.rgb, room * 0.6 + ink.rgb * 0.35, glass);
-    }
-  }
-  diffuseColor.rgb *= face * shade;
-`;
-
 // The glass of each window cell of the atlas, in atlas pixels, and a room
 // seen through it: a box behind the wall, cast along the view ray.
-const rooms = `
-vec4 glassIn(float col, float row, float mode) {
-  if (row >= 7.0) return vec4(0.0);
-  if (col == 5.0 && mode == 2.0) return vec4(12.0, 46.0, 232.0, 197.0);
-  if (col < 1.0 || col > 3.0) return vec4(0.0);
-  vec2 size = row >= 4.0
-    ? (col == 1.0 ? vec2(207.0, 157.0) : col == 2.0 ? vec2(231.0, 197.0) : vec2(162.0, 157.0))
-    : (col == 1.0 ? vec2(105.0, 112.0) : col == 2.0 ? vec2(173.0, 112.0) : vec2(86.0, 98.0));
-  float top = row >= 4.0 ? 28.0 : col == 3.0 ? 65.0 : 57.0;
-  return vec4(floor((256.0 - size.x) * 0.5), top, size);
-}
-float roomHash(vec3 p) {
-  return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-}
-vec3 roomBehind(vec3 p, vec3 p1, vec3 p2, vec2 s1, vec2 s2, vec2 bay,
-    float phase, float kind) {
-  float det = s1.x * s2.y - s1.y * s2.x;
-  if (abs(det) < 1e-12) return vec3(0.05);
-  vec3 across = (p1 * s2.y - p2 * s1.y) / det;
-  vec3 up = (p2 * s1.x - p1 * s2.x) / det;
-  vec3 out_ = normalize(cross(across, up));
-  if (dot(out_, p) > 0.0) out_ = -out_;
-  vec3 ray = normalize(p);
-  float depth = kind == 2.0 ? 7.0 : kind == 1.0 ? 5.5 : 4.2;
-  vec3 d = vec3(
-    dot(ray, across) / dot(across, across),
-    dot(ray, up) / dot(up, up),
-    max(1e-4, -dot(ray, out_)) / depth);
-  vec3 o = vec3(fract(vMapUv), 0.0);
-  vec3 far = vec3(
-    d.x > 0.0 ? (1.0 - o.x) / d.x : -o.x / min(d.x, -1e-6),
-    d.y > 0.0 ? (1.0 - o.y) / d.y : -o.y / min(d.y, -1e-6),
-    1.0 / d.z);
-  float t = min(far.x, min(far.y, far.z));
-  vec3 h = o + d * t;
-  float seed = roomHash(vec3(bay, phase));
-  vec3 wall = kind == 1.0
-    ? mix(vec3(0.55, 0.56, 0.55), vec3(0.62, 0.6, 0.55), seed)
-    : mix(vec3(0.62, 0.55, 0.45), vec3(0.48, 0.52, 0.5), fract(seed * 7.1));
-  vec3 floor_ = kind == 0.0
-    ? mix(vec3(0.3, 0.19, 0.11), vec3(0.42, 0.36, 0.3), fract(seed * 3.7))
-    : vec3(0.33, 0.33, 0.31);
-  vec3 ceiling = vec3(0.7, 0.69, 0.66);
-  vec3 c;
-  vec3 near = min(h, 1.0 - h);
-  float edge;
-  if (t == far.z) {
-    edge = min(near.x, near.y);
-    c = wall;
-    vec2 q = h.xy;
-    if (kind == 2.0) {
-      float shelf = step(0.18, q.y) * step(q.y, 0.78);
-      float band = fract(q.y * 5.0);
-      vec3 goods = mix(vec3(0.6, 0.25, 0.2), vec3(0.2, 0.35, 0.55),
-        roomHash(vec3(floor(q * vec2(14.0, 5.0)), seed)));
-      c = mix(c, band < 0.18 ? vec3(0.25) : goods, shelf);
-    } else if (kind == 1.0) {
-      float desk = step(0.2, q.y) * step(q.y, 0.3);
-      float screen = step(0.3, q.y) * step(q.y, 0.42) *
-        step(0.25, fract(q.x * 3.0)) * step(fract(q.x * 3.0), 0.65);
-      c = mix(c, vec3(0.35, 0.3, 0.25), desk);
-      c = mix(c, vec3(0.08, 0.09, 0.1), screen);
-    } else {
-      float left = 0.12 + 0.3 * fract(seed * 5.3);
-      float sofa = step(left, q.x) * step(q.x, left + 0.45) * step(q.y, 0.28);
-      float frame = step(0.42, q.x) * step(q.x, 0.62) *
-        step(0.48, q.y) * step(q.y, 0.68);
-      vec3 cloth = mix(vec3(0.25, 0.3, 0.38), vec3(0.45, 0.32, 0.22),
-        fract(seed * 11.0));
-      c = mix(c, cloth, sofa);
-      c = mix(c, vec3(0.2, 0.22, 0.2), frame);
-    }
-  } else if (t == far.x) {
-    edge = min(near.y, 1.0 - h.z);
-    c = wall * 0.82;
-  } else if (d.y < 0.0) {
-    edge = min(near.x, 1.0 - h.z);
-    c = floor_;
-  } else {
-    edge = min(near.x, 1.0 - h.z);
-    c = ceiling;
-    if (kind != 0.0) c = mix(c, vec3(0.95), step(0.4, fract(h.z * 2.0)) * step(abs(h.x - 0.5), 0.12));
+// Skin and mode share a byte. The other bytes are the floors, the phase of the
+// windows, and the door plus one.
+function packFacade({ attributes: { facade } }: T.BufferGeometry) {
+  const bytes = new Uint8Array(facade.count * 4);
+  for (let i = 0; i < facade.count; i++) {
+    const mode = facade.getZ(i);
+    bytes[i * 4] = facade.getX(i) | ((mode & 7) << 3);
+    bytes[i * 4 + 1] = facade.getY(i);
+    bytes[i * 4 + 2] = mode >> 3;
+    bytes[i * 4 + 3] = facade.getW(i) + 1;
   }
-  float corner = smoothstep(0.0, 0.15, edge);
-  return c * (0.38 + 0.27 * corner) * (1.0 - 0.3 * h.z);
+  return bytes;
 }
-`;
 
 export function cityBuildingMaterial(map: T.Texture) {
   map.flipY = false;
@@ -182,19 +36,7 @@ export function cityBuildingMaterial(map: T.Texture) {
     vertexColors: true,
     roughness: 0.86,
   });
-  mat.onBeforeCompile = (shader) => {
-    shader.vertexShader =
-      "flat out vec4 vFacade;\nattribute vec4 facade;\n" +
-      shader.vertexShader.replace(
-        "#include <uv_vertex>",
-        "#include <uv_vertex>\nvFacade = facade;",
-      );
-    shader.fragmentShader =
-      "flat in vec4 vFacade;\n" +
-      shader.fragmentShader
-        .replace("void main() {", rooms + "void main() {")
-        .replace("#include <map_fragment>", cells);
-  };
+  mat.onBeforeCompile = own("city", { extra: packFacade });
   return mat;
 }
 

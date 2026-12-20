@@ -1,9 +1,10 @@
+import { own } from "./rho-own.ts";
 import type { SceneMesh } from "./types.ts";
 import * as T from "three";
 import { glazing } from "./glazing.ts";
 import { canvas, texture } from "./build.ts";
 import { perimeterBubblers } from "./perimeter-floor.ts";
-import { waterSurface, creekTime } from "./water-surface.ts";
+import { waterSurface } from "./water-surface.ts";
 
 // Existing scanned materials use metre repeats. The GLBs contain no
 // duplicate texture images, only metres divided by the capture width.
@@ -330,42 +331,46 @@ export function drawJets(
   v: number[],
   drop: number[],
 ) {
+  // Each droplet is a square that faces the camera. The shading moves it, so
+  // the corners here only show how far it can go.
+  const count = drop.length;
+  const position = new Float32Array(count * 12);
+  const uv = new Float32Array(count * 8);
+  const extra = new Uint8Array(count * 16);
+  const values = new Float32Array(count * 8);
+  const faces: number[] = [];
+  for (let i = 0; i < count; i++) {
+    const [x, y, z] = p.slice(i * 3);
+    const flight = v.slice(i * 4, i * 4 + 4);
+    const [, duration, , reach] = flight;
+    const high = 1.23 * duration * duration;
+    values.set([x, y, z, drop[i], ...flight], i * 8);
+    for (let j = 0; j < 4; j++) {
+      const [u, w] = [j & 1, j >> 1];
+      const side = (u * 2 - 1) * (reach + 0.1);
+      const tall = w ? high + 0.1 : -drop[i] - 0.1;
+      position.set([x + side, y + tall, z + side], (i * 4 + j) * 3);
+      uv.set([u, w], (i * 4 + j) * 2);
+      extra.set([i & 255, i >> 8], (i * 4 + j) * 4);
+    }
+    const n = i * 4;
+    faces.push(n, n + 1, n + 3, n, n + 3, n + 2);
+  }
   const geometry = new T.BufferGeometry();
-  geometry.setAttribute("position", new T.Float32BufferAttribute(p, 3));
-  geometry.setAttribute("flight", new T.Float32BufferAttribute(v, 4));
-  geometry.setAttribute("drop", new T.Float32BufferAttribute(drop, 1));
+  geometry.setAttribute("position", new T.BufferAttribute(position, 3));
+  geometry.setAttribute("uv", new T.BufferAttribute(uv, 2));
+  geometry.setIndex(faces);
+  geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
-  geometry.boundingSphere!.radius += drop.some(Boolean) ? 3.3 : 1.3;
-  const material = new T.PointsMaterial({
+  const material = new T.MeshBasicMaterial({
     color: 0xd4e7ec,
-    size: 0.081,
+    side: T.DoubleSide,
     transparent: true,
     opacity: 0.52,
     depthWrite: false,
   });
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.creekTime = creekTime;
-    shader.vertexShader =
-      "uniform float creekTime; attribute vec4 flight; attribute float drop;\n" +
-      shader.vertexShader.replace(
-        "#include <begin_vertex>",
-        `#include <begin_vertex>
-     float phase=fract(flight.x+creekTime/flight.y);
-     transformed.y+=4.905*flight.y*flight.y*phase*(1.-phase)-drop*phase;
-     transformed.xz+=vec2(cos(flight.z),sin(flight.z))*flight.w*phase;`,
-      );
-    shader.vertexShader = shader.vertexShader.replace(
-      "#include <logdepthbuf_vertex>",
-      `if(drop>0.) gl_PointSize*=.48;
-       #include <logdepthbuf_vertex>`,
-    );
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <map_particle_fragment>",
-      `#include <map_particle_fragment>
-     diffuseColor.a*=1.-smoothstep(.073,.49,length(gl_PointCoord-.5));`,
-    );
-  };
-  const jets = new T.Points(geometry, material);
+  material.onBeforeCompile = own("jet", { values, extra: () => extra });
+  const jets = new T.Mesh(geometry, material);
   jets.name = name;
   group.add(jets);
 }

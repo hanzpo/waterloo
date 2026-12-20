@@ -1,4 +1,4 @@
-import type { Group, Object3D } from "three";
+import type { Group } from "three";
 import type { Action } from "./types.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Walls, Player } from "./motion.ts";
@@ -501,7 +501,6 @@ function lounges(world: World) {
 export function installMath(
   world: World,
   loadChairs?: (() => Promise<GLTF>) | undefined,
-  register?: (chairs: Object3D) => void,
 ) {
   const b = new Build();
   b.walls = world.walls.between(1.122, 4.016);
@@ -536,7 +535,6 @@ export function installMath(
     if (seats) return;
     seats = loungeChairs(asset);
     upper.add(seats);
-    register?.(seats);
   }
   const update = (player: Player) => {
     const near = Math.hypot(player.x - 60, player.z + 103) < 85;

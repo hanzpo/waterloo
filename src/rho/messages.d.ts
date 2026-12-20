@@ -21,6 +21,7 @@ export type MeshJob = {
     flip: boolean;
     /** Set when only the back of the geometry shows. */
     inside: boolean;
+    extra: Uint8Array | undefined;
 };
 export type Source = {
     kind: "bitmap";

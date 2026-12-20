@@ -3,12 +3,14 @@ import wasm from "./rho/rho_bg.wasm?url";
 import { RhoRenderer } from "./rho/index.js";
 import { grade } from "./rho-film.ts";
 import { skyPicture } from "./rho-sky.ts";
+import shading from "./rho-shading.wgsl?raw";
 
 // Draws the game's scene with rho-engine on WebGPU.
 export async function openRho(canvas: HTMLCanvasElement) {
   const rho = await RhoRenderer.open({
     canvas,
     wasm,
+    shading,
     maker: () =>
       new Worker(new URL("./rho/maker.js", import.meta.url), {
         type: "module",

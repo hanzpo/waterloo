@@ -1,3 +1,4 @@
+import { own } from "./rho-own.ts";
 import type { Build } from "./build.ts";
 
 import * as T from "three";
@@ -275,37 +276,6 @@ export function pouredFloor() {
   finish.normalScale.setScalar(0.107);
   finish.roughnessMap = null;
   finish.roughness = 0.287;
-  finish.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace("void main() {", "varying vec2 lowerUV;\nvoid main() {")
-      .replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\nlowerUV=position.xz;",
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace("void main() {", "varying vec2 lowerUV;\nvoid main() {")
-      .replace(
-        "#include <map_fragment>",
-        `#include <map_fragment>
-        float aggregate=dot(diffuseColor.rgb,vec3(.3,.6,.1));
-        diffuseColor.rgb=vec3(.304,.263,.112)*(.914+.246*aggregate);`,
-      )
-      .replace(
-        "#include <lights_fragment_end>",
-        `#include <lights_fragment_end>
-        if(lowerUV.y > -23. && lowerUV.x < -7. && lowerUV.x > -16.) {
-          vec3 reflected=reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix);
-          vec2 heading=mat2(.7289,-.6846,.6846,.7289)*reflected.xz;
-          vec2 overhead=lowerUV+heading*(2.41/max(.09,reflected.y));
-          vec2 nearLamp=vec2(-12.773,7.663);
-          if(overhead.y < -10.7) nearLamp.y=-19.363;
-          else if(overhead.y < 7.1) nearLamp=vec2(-9.494,-6.703);
-          vec2 shift=overhead-nearLamp;
-          shift.y-=3.104*clamp(floor(shift.y/3.104+.5),-1.,4.);
-          float spot=.384/(1.+dot(shift,shift)*20.);
-          reflectedLight.directSpecular+=vec3(1.,.863,.655)*spot*smoothstep(.08,.35,reflected.y);
-        }`,
-      );
-  };
+  finish.onBeforeCompile = own("pouredFloor");
   return finish;
 }

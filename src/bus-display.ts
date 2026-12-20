@@ -1,8 +1,6 @@
+import { own } from "./rho-own.ts";
 import type { SceneMesh } from "./types.ts";
-import type {
-  MeshStandardMaterial,
-  WebGLProgramParametersWithUniforms,
-} from "three";
+import type { BufferGeometry, MeshStandardMaterial } from "three";
 
 import {
   DataTexture,
@@ -46,6 +44,22 @@ function pixels(code: string, destination: string) {
   return map;
 }
 
+// The edges of each chart show the route. Mirrors also sample the dark
+// middle of the strip, between rows 128 and 137.
+function displayStrip({ attributes: { uv } }: BufferGeometry) {
+  const strip = new Uint8Array(uv.count * 4);
+  for (let i = 0; i < uv.count; i++) {
+    const x = uv.getX(i) * 1024,
+      y = uv.getY(i) * 1024;
+    const inside =
+      x > 17.5 &&
+      x < 578.5 &&
+      ((y > 119.5 && y < 127.5) || (y > 219.5 && y < 223.5));
+    if (inside) strip[i * 4] = 1;
+  }
+  return strip;
+}
+
 function displayMaterial(
   stock: MeshStandardMaterial,
   code: string,
@@ -53,38 +67,13 @@ function displayMaterial(
 ) {
   const material = stock.clone();
   material.name = "GRT " + code + " " + destination;
-  let lights: DataTexture;
-  material.customProgramCacheKey = () => "GRT destination";
-  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-    shader.uniforms.routeLights = {
-      value: (lights ??= pixels(code, destination)),
-    };
-    // Classify the edges of each chart in the vertex shader. Mirrors also
-    // sample the dark middle of the strip, between rows 128 and 137.
-    shader.vertexShader =
-      "flat varying float vDisplay;\n" +
-      shader.vertexShader.replace(
-        "#include <uv_vertex>",
-        `#include <uv_vertex>
-      vec2 atlas = vMapUv * 1024.;
-      vDisplay = atlas.x > 17.5 && atlas.x < 578.5 &&
-        ((atlas.y > 119.5 && atlas.y < 127.5) || (atlas.y > 219.5 && atlas.y < 223.5)) ? 1. : 0.;`,
-      );
-    shader.fragmentShader =
-      "uniform sampler2D routeLights;\nflat varying float vDisplay;\n" +
-      shader.fragmentShader.replace(
-        "#include <emissivemap_fragment>",
-        `if (vDisplay > .5) {
-          vec2 panel = (vMapUv * 1024. - vec2(18., 120.)) / vec2(560., 103.);
-          float led = texture2D(routeLights, panel).r;
-          diffuseColor.rgb = mix(vec3(.006, .011, .018), vec3(.95, .99, .98), led);
-          totalEmissiveRadiance = emissive * led * 1.23;
-        } else {
-          #include <emissivemap_fragment>
-        }`,
-      );
-  };
-  material.addEventListener("dispose", () => lights?.dispose());
+
+  const lights = pixels(code, destination);
+  material.onBeforeCompile = own("busDisplay", {
+    data: lights,
+    extra: displayStrip,
+  });
+  material.addEventListener("dispose", () => lights.dispose());
   return material;
 }
 

@@ -1,3 +1,4 @@
+import { own } from "./rho-own.ts";
 import type { Build } from "./build.ts";
 import type { Campus } from "./types.ts";
 import * as T from "three";
@@ -1041,20 +1042,7 @@ function inlaidBrick() {
   const mat = t.pavers.clone();
   mat.color.setRGB(1.372, 1.497, 1.694);
   mat.normalScale.setScalar(0.127);
-  mat.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <map_fragment>",
-      `#include <map_fragment>
- vec2 brick=vMapUv*vec2(2.68,12.04);
- brick.x+=.25*mod(floor(brick.y),4.);
- vec2 l=abs(fract(brick+.5)-.5);
- vec2 fw=abs(fwidth(brick));
- float shade=fract(52.982*fract(dot(floor(brick),vec2(.0671,.00583))));
- vec2 seams=(1.-smoothstep(vec2(.004,.018)-fw*.5,vec2(.007,.028)+fw*.5,l))*min(vec2(1.),vec2(.009,.04)/max(fw,vec2(.00001)));
- diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.92,.88,.82),vec3(.56,.487,.391),.56);
- diffuseColor.rgb*=(.696+.713*shade+.361*step(.925,shade))*(1.-.67*max(seams.x,seams.y));`,
-    );
-  };
+  mat.onBeforeCompile = own("quadBrick");
   return mat;
 }
 // This surface fills the cut in the campus ground. It stays visible

@@ -1,34 +1,13 @@
+import { own, type Kind } from "./rho-own.ts";
 import type { SceneMesh } from "./types.ts";
 import * as T from "three";
-import { acousticTile } from "./acoustic.ts";
 import { texture, textures } from "./build.ts";
 import { glazing } from "./glazing.ts";
 import { isLaurier } from "./laurier.ts";
 import { siteSheathing } from "./m4-site.ts";
-import {
-  computerBrick,
-  computerColumn,
-  corrugated,
-  eastColumn,
-  goldenBrick,
-  hollowCore,
-  honedColumn,
-  ivoryBrick,
-  officeBlinds,
-  paintedBlock,
-  palePrecast,
-  serviceBrick,
-  splitface,
-  staggeredSlate,
-  studdedRubber,
-  tunnelTile,
-  workshopBrick,
-} from "./model-shaders.ts";
 import { physicsSiding, warningStud } from "./model-textures.ts";
 import { snackDisplay } from "./snack-display.ts";
 import { waterSurface } from "./water-surface.ts";
-import { graphiteFloor } from "./woodbridge-finish.ts";
-import { workshopVinyl } from "./workshop-vinyl.ts";
 
 // How a named Blender material looks in the game. `use` shares a texture set,
 // `from` copies one, and neither keeps the material of the model. `tint`
@@ -50,7 +29,7 @@ interface Surface {
   side?: T.Side;
   depthWrite?: boolean;
   vertexColors?: boolean;
-  shader?: T.Material["onBeforeCompile"];
+  shader?: Kind;
   also?: (material: T.MeshStandardMaterial) => void;
 }
 type Look = Surface | ((code: string) => Surface | undefined);
@@ -75,9 +54,9 @@ const honed: Surface = {
   from: "pebbled",
   rgb: [3.42, 3.84, 4.382],
   normal: 0.074,
-  shader: honedColumn,
+  shader: "honedColumn",
 };
-const eastHoned: Surface = { ...honed, normal: 0.041, shader: eastColumn };
+const eastHoned: Surface = { ...honed, normal: 0.041, shader: "eastColumn" };
 const pebbles: Surface = {
   from: "pebbled",
   rgb: [2.281, 2.511, 2.838],
@@ -132,10 +111,10 @@ const tactile: Surface = {
   also: (m) => (m.normalMap = warningStud()),
 };
 const diffuser: Surface = { emissive: 0xfff4dc, glow: 1.97 };
-const tunnel: Surface = { shader: tunnelTile };
-const block: Surface = { shader: paintedBlock };
+const tunnel: Surface = { shader: "tunnelTile" };
+const block: Surface = { shader: "paintedBlock" };
 const vinyl: Surface = {
-  shader: workshopVinyl,
+  shader: "workshopVinyl",
   roughness: 0.331,
   reflect: 0.219,
 };
@@ -145,7 +124,7 @@ const eitPrecast: Surface = {
   normal: 0.053,
   ao: 0.195,
   rgb: [0.76, 0.76, 0.77],
-  shader: palePrecast,
+  shader: "palePrecast",
 };
 const bridgeGlass: Look = (code) => ({
   from: "insideGlass",
@@ -180,7 +159,7 @@ const lazUpholstery: Surface = {
 };
 
 const surfaces: Record<string, Look> = {
-  "Acoustic tile": { shader: acousticTile },
+  "Acoustic tile": { shader: "acousticTile" },
   "Amber film": {
     from: "atrium",
     hex: 0xb7320e,
@@ -232,8 +211,8 @@ const surfaces: Record<string, Look> = {
     { use: "buff" },
     {
       PHY: { from: "buff", normal: 0.37, rgb: [1.19, 1.05, 0.91] },
-      E3: { from: "buff", normal: 0.262, shader: workshopBrick },
-      C2: { from: "buff", normal: 0.322, shader: computerBrick },
+      E3: { from: "buff", normal: 0.262, shader: "workshopBrick" },
+      C2: { from: "buff", normal: 0.322, shader: "computerBrick" },
     },
   ),
   "Bush hammered soffit": { ...spandrel, rgb: [3.052, 3.18, 3.5] },
@@ -242,7 +221,7 @@ const surfaces: Record<string, Look> = {
     { TH: { from: "shingle", rgb: [0.61, 1.1, 1.63], roughness: 0.886 } },
   ),
   "Carpet tiles": only(["EC4", "EC5"], broadloom),
-  "Ceiling panels": only(["STC"], { shader: acousticTile }),
+  "Ceiling panels": only(["STC"], { shader: "acousticTile" }),
   "Cleanroom orange": { emissive: 0x992409, glow: 0.85 },
   "Clear interior glazing": { from: "insideGlass", opacity: 0.203 },
   "Concrete spandrels": spandrel,
@@ -278,7 +257,7 @@ const surfaces: Record<string, Look> = {
   },
   "Davis bridge laminate": bridgeGlass,
   "Davis broadloom": broadloom,
-  "Davis corrugated trim": { shader: corrugated },
+  "Davis corrugated trim": { shader: "corrugated" },
   "Deli wrappers": {
     metalness: 0.084,
     roughness: 0.283,
@@ -335,10 +314,10 @@ const surfaces: Record<string, Look> = {
     rgb: [1.392, 1.368, 1.29],
     normal: 0.367,
   },
-  "EIT ivory face brick": { from: "buff", normal: 0.19, shader: ivoryBrick },
+  "EIT ivory face brick": { from: "buff", normal: 0.19, shader: "ivoryBrick" },
   "EIT pale precast": eitPrecast,
-  "EIT service brick": { from: "buff", normal: 0.196, shader: serviceBrick },
-  "EIT vertical louvers": { shader: officeBlinds },
+  "EIT service brick": { from: "buff", normal: 0.196, shader: "serviceBrick" },
+  "EIT vertical louvers": { shader: "officeBlinds" },
   "Enamel spots": tunnel,
   "Engineering skylight": {
     from: "atrium",
@@ -358,7 +337,7 @@ const surfaces: Record<string, Look> = {
     normal: 0.34,
     rgb: [1.46, 1.018, 0.774],
   },
-  "Exposed hollow core": { shader: hollowCore },
+  "Exposed hollow core": { shader: "hollowCore" },
   "Extruded graphite fins": twoSided,
   "Gallery light": { emissive: 0xffedbf },
   "Garden specimens": {
@@ -371,10 +350,14 @@ const surfaces: Record<string, Look> = {
   "Glacial splitface block": {
     from: "quartz",
     normal: 0.68,
-    shader: splitface,
+    shader: "splitface",
   },
   "GlasRoc sheathing": { also: (m) => (m.map = siteSheathing()) },
-  "Golden buff face brick": { from: "buff", normal: 0.37, shader: goldenBrick },
+  "Golden buff face brick": {
+    from: "buff",
+    normal: 0.37,
+    shader: "goldenBrick",
+  },
   "Graduate • amber wood": gradWood,
   "Graduate • bar top": gradWood,
   "Graduate • cedar": gradWood,
@@ -399,7 +382,7 @@ const surfaces: Record<string, Look> = {
     PSE: eastHoned,
     E5: eastHoned,
     E6: eastHoned,
-    C2: { ...honed, shader: computerColumn },
+    C2: { ...honed, shader: "computerColumn" },
   }),
   "Internal glass": { hex: 0x56636e, emissive: 0x262521, reflect: 0.202 },
   "Ironspot clay brick": { use: "ironspot" },
@@ -428,7 +411,9 @@ const surfaces: Record<string, Look> = {
   "Overpass lens": diffuser,
   "Oxidised channel steel": oxidised,
   "Pale fieldstone": { use: "marble" },
-  "Pebble infill": per(pebbles, { C2: { ...pebbles, shader: computerColumn } }),
+  "Pebble infill": per(pebbles, {
+    C2: { ...pebbles, shader: "computerColumn" },
+  }),
   "Platform concrete": {
     from: "pebbled",
     rgb: [3.406, 3.227, 3.097],
@@ -439,7 +424,7 @@ const surfaces: Record<string, Look> = {
     rgb: [1.853, 2.154, 2.4],
     roughness: 0.323,
   },
-  "Polished graphite": { shader: graphiteFloor },
+  "Polished graphite": { shader: "graphiteFloor" },
   "Polished grey terrazzo": per(greyTerrazzo, {
     PHY: { ...greyTerrazzo, rgb: [0.58, 0.63, 0.68] },
   }),
@@ -478,14 +463,14 @@ const surfaces: Record<string, Look> = {
   },
   "Skylight frit": { use: "daylight" },
   Slate: { from: "stone", hex: 0x696970 },
-  "Staggered slate": { from: "quartz", shader: staggeredSlate },
+  "Staggered slate": { from: "quartz", shader: "staggeredSlate" },
   "Stained ash battens": {
     from: "wood",
     rgb: [0.707, 0.465, 0.348],
     normal: 0.145,
   },
   "Steel enamel": { hex: 0xededeb, emissive: 0x525354 },
-  "Studded stair rubber": { shader: studdedRubber },
+  "Studded stair rubber": { shader: "studdedRubber" },
   "Tactile black": tactile,
   "Tactile yellow": tactile,
   "Tunnel blue": tunnel,
@@ -559,7 +544,7 @@ function apply(o: SceneMesh, s: Surface) {
   if (s.hex !== undefined) m.color.set(s.hex);
   if (s.normal !== undefined) m.normalScale.setScalar(s.normal);
   if (s.emissive !== undefined) m.emissive.set(s.emissive);
-  if (s.shader) m.onBeforeCompile = s.shader;
+  if (s.shader) m.onBeforeCompile = own(s.shader);
   m.roughness = s.roughness ?? m.roughness;
   m.metalness = s.metalness ?? m.metalness;
   m.opacity = s.opacity ?? m.opacity;

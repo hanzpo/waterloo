@@ -1,13 +1,8 @@
-import type {
-  WebGLProgramParametersWithUniforms,
-  CanvasTexture,
-  MeshStandardMaterial,
-  Texture,
-} from "three";
+import { own } from "./rho-own.ts";
+import type { CanvasTexture, MeshStandardMaterial, Texture } from "three";
 import type { SceneMesh } from "./types.ts";
 import { DoubleSide, ClampToEdgeWrapping, RepeatWrapping } from "three";
 import { texture, canvas } from "./build.ts";
-import { creekTime } from "./water-surface.ts";
 
 // One original sheet per block, fetched when the first facade streams in.
 const sheets = new Map<string, Texture>();
@@ -39,21 +34,7 @@ const surfaces: Record<string, [string, number, number, number]> = {
 
 // Unlike the horizontal pools the water here moves down a lip. Sample the
 // existing normal texture along the fall and reuse the river animation clock.
-function cascade(shader: WebGLProgramParametersWithUniforms) {
-  shader.uniforms.creekTime = creekTime;
-  shader.fragmentShader =
-    "uniform float creekTime;\n" +
-    shader.fragmentShader.replace(
-      "#include <normal_fragment_maps>",
-      `
-    vec2 veil = vNormalMapUv * vec2(1.63, .33);
-    vec2 drops = texture2D(normalMap, veil + vec2(.008,.53) * creekTime).rg - .5;
-    vec2 flow = texture2D(normalMap, veil * vec2(.413,.857) + vec2(-.01,.46) * creekTime).rg - .5;
-    normal = normalize(tbn * vec3(.46 * drops + .3 * flow, 1.0));
-    diffuseColor.rgb *= .88 + clamp(1.652 * drops.r + .73 * flow.g, -.36, .957);
-    `,
-    );
-}
+const cascade = own("cascade");
 
 // Three limestone courses per sheet. Their joints continue through returns.
 let sandstone: CanvasTexture;

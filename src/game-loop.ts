@@ -36,7 +36,10 @@ import { warmFrame } from "./warm-up.ts";
 import { showChauffeur, stepChauffeur } from "./chauffeur.ts";
 
 type Engine = ReturnType<typeof startEngine>;
-export interface Loop extends Pick<Awaited<Engine>, "light" | "gate" | "hitch"> {
+export interface Loop extends Pick<
+  Awaited<Engine>,
+  "light" | "gate" | "hitch"
+> {
   wash: ReturnType<typeof bounce>;
   // Each hall updates its detail for the place of the player.
   halls: ((p: Player) => void)[];
@@ -261,6 +264,7 @@ function stageCampus(dt: number, now: number) {
   );
   driveSmoke(dt);
   creekTime.value = now * 0.001;
+  game.renderer.look.own = [now * 0.001, (now * 0.001) % 64, 0, 0];
   for (const update of loop.halls) update(p);
   loop.staff(p, dt);
   doors.flush(p);

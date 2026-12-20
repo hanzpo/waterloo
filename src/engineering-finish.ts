@@ -1,5 +1,6 @@
+import { own } from "./rho-own.ts";
 import type { SceneMesh } from "./types.ts";
-import type { WebGLProgramParametersWithUniforms, CanvasTexture } from "three";
+import type { CanvasTexture } from "three";
 
 import { RepeatWrapping } from "three";
 import { canvas } from "./build.ts";
@@ -378,16 +379,7 @@ export function finishEngineering(mesh: SceneMesh, name: string) {
   if (name === "Clear interior glazing") {
     if (!frit?.image) frit = glassInk();
     m.map = frit;
-    m.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <map_fragment>",
-        `if (vMapUv.x > 0.001) {
-          vec4 film = texture2D(map, vMapUv);
-          diffuseColor.rgb = mix(diffuseColor.rgb, film.rgb, film.a);
-          diffuseColor.a = max(diffuseColor.a, film.a);
-        }`,
-      );
-    };
+    m.onBeforeCompile = own("clearPrint");
   }
   if (name === "PSE polished return") m.envMapIntensity = 1.61;
   if (name === "Black porcelain") {

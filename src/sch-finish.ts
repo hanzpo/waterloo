@@ -1,31 +1,8 @@
-import type {
-  WebGLProgramParametersWithUniforms,
-  MeshStandardMaterial,
-} from "three";
+import { own } from "./rho-own.ts";
+import type { MeshStandardMaterial } from "three";
 import type { SceneMesh } from "./types.ts";
 import { catalogue } from "./bookcase.ts";
 import { texture } from "./build.ts";
-
-// Six by twelve inch red quarry tiles in a running bond at 116 and 124.
-// Cut the joints into the existing stone sample, keeping them a few
-// millimetres wide near a foot and fading them out past the next bay.
-function quarry(shader: WebGLProgramParametersWithUniforms) {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    "#include <map_fragment>",
-    `#include <map_fragment>
-    vec2 tile = vMapUv*vec2(8.,4.);
-    vec2 width = max(fwidth(tile),vec2(.0001));
-    tile.y += .5 * mod(floor(tile.x),2.);
-    vec2 edge = .5-abs(fract(tile)-.5);
-    vec2 grout = 1. - smoothstep(vec2(.013,.006)-.55*width,vec2(.013,.006)+.55*width,edge);
-    float bond = max(grout.x,grout.y);
-    float fade = 1.-smoothstep(.075,.6,max(width.x,width.y));
-    float square = fract(dot(floor(tile),vec2(.467,.119)));
-    diffuseColor.rgb *= 1.+.142*(square-.5)*fade;
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.278,.191,.132),fade*bond*.74);
-    `,
-  );
-}
 
 const surfaces: Record<
   string,
@@ -86,19 +63,11 @@ export function finishSouthHall(
   finish.normalScale.setScalar(normal);
   finish.roughness = roughness;
   if (name === "South • red quarry") {
-    finish.onBeforeCompile = quarry;
-    finish.customProgramCacheKey = () => "south-quarry";
+    finish.onBeforeCompile = own("quarry");
   }
   if (name === "South • prefinished fascia") {
     // Painted concrete retains the fine aggregate under the finish.
-    finish.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <map_fragment>",
-        `#include <map_fragment>
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.799,.802,.76),.66);`,
-      );
-    };
-    finish.customProgramCacheKey = () => "south-fascia";
+    finish.onBeforeCompile = own("fascia");
   }
   mesh.material = finish;
 }

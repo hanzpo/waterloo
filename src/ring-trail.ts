@@ -92,9 +92,7 @@ export function trailEntrance(b: Build, data: Campus) {
     b.pole(x, base + 0.116, z, 0.235, 0.161, charcoal);
     b.pole(x, base + 0.898, z, 0.168, 0.039, galvanized);
     b.pole(x, base + 0.964, z, 0.188, 0.04, 0x343637);
-    b.walls
-      .between(base - 0.42, base + 0.94)
-      .add([x, z], [x, z], 0.087, false);
+    b.walls.between(base - 0.42, base + 0.94).add([x, z], [x, z], 0.087, false);
   }
   const up = (high - low) / treads,
     dx = (crest - toe) / treads;

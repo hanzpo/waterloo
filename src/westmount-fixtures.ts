@@ -1,4 +1,5 @@
-import type { Material, WebGLProgramParametersWithUniforms } from "three";
+import { own } from "./rho-own.ts";
+import type { Material } from "three";
 import type { Build } from "./build.ts";
 import { collegeGrade } from "./college-grade.ts";
 import { PI, textures as t } from "./build.ts";
@@ -115,15 +116,7 @@ function banner(
   );
   // Both sides carry the same printing. Reverse the back's UV rather
   // than placing another sheet in exactly the same plane.
-  (flag.material as Material).onBeforeCompile = (
-    shader: WebGLProgramParametersWithUniforms,
-  ) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <map_fragment>",
-      `vec2 ink = gl_FrontFacing ? vMapUv : vec2(1.0 - vMapUv.x, vMapUv.y);
-       diffuseColor *= texture2D(map, ink);`,
-    );
-  };
+  (flag.material as Material).onBeforeCompile = own("twoSidedFlag");
 }
 
 // Original map lights occur at the concrete hydro poles, approximately

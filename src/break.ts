@@ -1,8 +1,5 @@
-import type {
-  Group,
-  MeshStandardMaterial,
-  WebGLProgramParametersWithUniforms,
-} from "three";
+import { own } from "./rho-own.ts";
+import type { Group, MeshStandardMaterial } from "three";
 import {
   DataTexture,
   LinearFilter,
@@ -34,41 +31,7 @@ function fibreMap() {
 }
 
 function closeFinish(material: MeshStandardMaterial, fibres: DataTexture) {
-  material.customProgramCacheKey = () => "break-weather";
-  material.onBeforeCompile = (s: WebGLProgramParametersWithUniforms) => {
-    s.uniforms.fibreMap = { value: fibres };
-    s.vertexShader =
-      "varying vec2 cutUV;\n" +
-      s.vertexShader.replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\ncutUV = uv;",
-      );
-    s.fragmentShader =
-      "uniform sampler2D fibreMap;\nvarying vec2 cutUV;\n" +
-      s.fragmentShader
-        .replace(
-          "#include <color_fragment>",
-          `
-          #include <color_fragment>
-          vec3 stain=texture2D(fibreMap,cutUV*vec2(.63,.19)).rgb-.5;
-          vec2 fibres=cutUV+vec2(.0014,.0036)*stain.xy;
-          vec3 run=texture2D(fibreMap,fibres*vec2(5.25,.46)).rgb-.5;
-          vec4 grain=texture2D(fibreMap,fibres*vec2(12.6,5.6))-.5;
-          float weather=stain.x*.29+run.y*.43+grain.z*.62;
-          float salts=smoothstep(.27,.55,grain.w+stain.z*.36+run.r*.21);
-          diffuseColor.rgb *= 1.+weather;
-          diffuseColor.rgb += vec3(.13,.128,.116)*salts;
-          `,
-        )
-        .replace(
-          "#include <roughnessmap_fragment>",
-          "#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+grain.x*.11-run.x*.06,.15,.95);",
-        )
-        .replace(
-          "#include <normal_fragment_maps>",
-          "#include <normal_fragment_maps>\nnormal=normalize(normal+.126*grain.xyz+.09*run.yxz);",
-        );
-  };
+  material.onBeforeCompile = own("weathered", { data: fibres });
 }
 
 // Travel through each part of the fall is encoded in the mesh. On the
@@ -80,43 +43,7 @@ function fallingWater(
   material.transparent = true;
   material.opacity = 0.76;
   material.depthWrite = false;
-  material.customProgramCacheKey = () => "break-rill";
-  material.onBeforeCompile = (s: WebGLProgramParametersWithUniforms) => {
-    s.uniforms.breakTime = clock;
-    const common = "uniform float breakTime;\nvarying float travel;\n";
-    s.vertexShader =
-      common +
-      s.vertexShader.replace(
-        "#include <begin_vertex>",
-        `
-        #include <begin_vertex>
-        // Account for the unit conversion applied by mesh quantization.
-        float metre=1./length(modelMatrix[1].xyz);
-        travel=uv.y-breakTime;
-        if(uv.x>1.25){
-          float fall=fract(uv.y+breakTime/.292);
-          transformed.y+=metre*.58*(uv.y-fall)*(.258+.742*(uv.y+fall));
-        }else{
-          float wave=sin(114.*travel)+.48*sin(239.*travel+1.2);
-          transformed+=normal*metre*.00145*wave;
-          transformed.x+=metre*.0012*sin(68.*travel);
-        }
-        `,
-      );
-    s.fragmentShader =
-      common +
-      s.fragmentShader.replace(
-        "#include <color_fragment>",
-        `
-        #include <color_fragment>
-        float gleam=sin(137.*travel)+.65*sin(316.*travel+.41);
-        float glint=smoothstep(.61,1.32,gleam);
-        diffuseColor.rgb*=.61+.72*glint;
-        diffuseColor.a*=.868+gleam*.166;
-        totalEmissiveRadiance+=vec3(.24,.28,.29)*glint;
-        `,
-      );
-  };
+  material.onBeforeCompile = own("rill");
 }
 
 export function breakDetail(

@@ -194,7 +194,6 @@ export interface Options {
   pay: (item: string) => Promise<boolean>;
   waiting: () => null | string;
   collect: () => Promise<boolean>;
-  light: (root: T.Object3D) => void;
 }
 
 export function counterService({
@@ -214,7 +213,6 @@ export function counterService({
   pay,
   waiting,
   collect,
-  light,
 }: Options) {
   const store = coffeeCounter,
     till = coffeeTill(store);
@@ -226,10 +224,8 @@ export function counterService({
     install(scene: T.Group) {
       const room = barDetail.install(scene, (cap) => {
         wardrobe.cap = cap;
-        light(cap);
         wardrobe.hook?.add(cap);
       });
-      light(room);
       return room;
     },
   });
@@ -302,7 +298,6 @@ export function counterService({
     const item = hand ? p.tap!.reader.item : order!.item;
     if (!orders.has(item!.pack!)) {
       const pack = serving(item!.pack!);
-      light(pack);
       world.group.add(pack);
       orders.set(item!.pack!, pack);
     }

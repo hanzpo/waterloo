@@ -90,20 +90,6 @@ export function walkerOutfit(
     o.position.set(p.x, p.y, p.z);
     o.rotation.y = p.angle;
     outfit.hold(!animateNow && !dressed && !p.inLine && !handset?.visible);
-    const batched =
-      p.inLine &&
-      batch.add(
-        p,
-        outfit,
-        contact,
-        handset,
-        lane,
-        close,
-        animateNow as boolean,
-      );
-    // Keep batched rigs out of Three's second matrix traversal. Their
-    // visible root is still the pedestrian contact used by the simulation.
-    if (batched) o.removeFromParent();
-    else if (!o.parent) world.add(o);
+    if (p.inLine) batch.add(p, lane);
   };
 }

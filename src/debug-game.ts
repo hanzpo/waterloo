@@ -1,4 +1,4 @@
-import type { PerspectiveCamera, Raycaster, Scene, } from "three";
+import type { PerspectiveCamera, Raycaster, Scene } from "three";
 import type { GameRenderer } from "./rho.ts";
 import type { driveDoors } from "./door-motion.ts";
 import type { film } from "./film.ts";
