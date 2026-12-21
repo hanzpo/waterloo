@@ -3,6 +3,8 @@ import * as T from "three";
 import { canvas, PI, textures as t } from "./build";
 import { point, sin, cos } from "./island.js";
 import { busPlatforms } from "./bus-platforms.js";
+import { outlets } from "./directory.js";
+import { williamShops, cafeLevel } from "./caroline-corner.js";
 import { uptownWalls } from "./ion-uptown-walls.js";
 import { allReaders } from "./ion-fare.js";
 import { parkScenery } from "./ion-park-station.js";
@@ -180,6 +182,16 @@ export function station(b, world, lines, paths = []) {
   }
   approach(b, world, lines, paths);
   uptownWalls(world);
+  const [x, z] = williamShops.point(1.574, -1.799);
+  world.actions.push({
+    building: "PCW",
+    store: outlets.PCW[0],
+    x,
+    y: cafeLevel,
+    z,
+    face: williamShops.angle,
+    name: "Order at Pink Crow Café",
+  });
   busPlatforms(world);
   return farePads(b);
 }

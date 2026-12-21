@@ -1,4 +1,5 @@
 import land from "./ion-uptown-land.json" with { type: "json" };
+import { cornerHeight } from "./caroline-corner.js";
 import { trimTile } from "./city-overlap.js";
 import { tileSize } from "./city-plan.js";
 
@@ -64,6 +65,8 @@ function carolineRise(x, z) {
 
 export function streetHeight(x, z) {
   if (x < 826 || x > 1307 || z < 1283 || z > 2040) return;
+  const corner = cornerHeight(x, z);
+  if (corner !== undefined) return corner;
   const base = inside(west, x, z) ? carolineRise(x, z) : 0;
   if (inside(walks, x, z)) return base + 0.16;
   if (base || inside(streets, x, z)) return base + 0.025;
@@ -124,6 +127,11 @@ export function uptownTile(key, data) {
     });
   if (key === "2_4")
     data = trimTile(key, data, {
+      buildings: [
+        [1037, 1773.4],
+        [1048.1, 1743],
+        [1045.7, 1759.1],
+      ],
       areas: [
         [1025.9, 1718.3],
         [998.7, 1600],

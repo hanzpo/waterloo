@@ -821,6 +821,16 @@ export const outlets = {
     davisTim,
     desk("DC Bytes", "263a41", "f0b946", "Closed during construction"),
   ],
+  PCW: [
+    shop(
+      "Pink Crow Café · Order counter",
+      "coffee",
+      "28262a",
+      "ee619e",
+      [["Latte", 3.5], ["Drip coffee", 2], ["Muffin", 2.5]],
+      "30 William Street West",
+    ),
+  ],
   SLC: slc,
   SLCB: [
     retail(

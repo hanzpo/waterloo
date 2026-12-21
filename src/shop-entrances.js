@@ -112,7 +112,7 @@ export function shopEntrance(pivot, d, glass) {
     const leaf = new Build(Infinity);
     const x = side * (bearing - w / 2);
     const clear = w - 2 * 0.076;
-    const foot = d.head ? 0.126 : 0.278,
+    const foot = d.kickHeight ?? (d.head ? 0.126 : 0.278),
       top = head - 0.117,
       base = 0.016,
       high = head - 0.006;

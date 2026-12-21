@@ -1,3 +1,4 @@
+import { crowDoor, williamShops, cafeLevel } from "./caroline-corner.js";
 import { square, willis } from "./ion-uptown.js";
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
 import { millar, millarDoors, millarFloor } from "./cmh-floor.js";
@@ -95,6 +96,7 @@ export const places = [
     "E6 Woodbridge Group Atrium",
   ],
   ["ION", "University of Waterloo Station", 312.94, -137.96, -2.994],
+  ["PCW", "Pink Crow Café", crowDoor.x, crowDoor.z, crowDoor.angle, "Pink Crow Café · William Street"],
   ["BWP", "Barrel Warehouse Park", 1031.444, 1544, 1.691],
   ["WWS", "Willis Way Station", ...willis.point(11.48, -0.968), Math.atan2(-willis.dx, -willis.dz)],
   ["ION-WPS", "Waterloo Public Square Station", ...square.point(65.75, 0.968), Math.atan2(square.dx, square.dz)],
@@ -160,6 +162,8 @@ export const places = [
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
+byId.PCW.walkIn = williamShops.point(2.386, 4.923);
+byId.PCW.walkHeight = cafeLevel;
 byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
 byId.EC2.walkIn = [383.048, -272.829];
@@ -377,6 +381,7 @@ export function arrival(place, exit = false) {
   const [approach, elevation, angle = place.angle] =
     {
       WP: [14.1, -0.088],
+      PCW: [6.368, -0.18],
       SL: [14.3, -0.134],
       DC: [22, -0.09],
       XI: [4.941, -0.054, -1.28],

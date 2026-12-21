@@ -1,3 +1,4 @@
+import { crowDoor } from "./caroline-corner.js";
 import { ec2Doors } from "./ec2-floor.js";
 import { ec4Doors } from "./ec4-frame.js";
 import { millarDoors } from "./cmh-floor.js";
@@ -68,6 +69,7 @@ export const openings = [
   ...campusCourtDoors,
   ...arcadeDoors,
   ...residenceDoors,
+  crowDoor,
   ...shopDoors,
   ...courtDoors,
   ...marketDoors,
