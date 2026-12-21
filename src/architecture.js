@@ -1,3 +1,4 @@
+import { villages, villageShell } from "./villages.js";
 import { eastCampusHall } from "./ech.js";
 import { campusCourt } from "./campus-court";
 import { eloraHouse } from "./elora.js";
@@ -270,6 +271,7 @@ export function architecture(b, data) {
   newResidence(b);
   eloraHouse(b);
   campusCourt(b);
+  villages(b, data);
   data.trees.push(...residenceTrees);
   data.trees.push(
     [704.3, -440.3, 0, 0.332, 2.375],
@@ -279,6 +281,7 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
+    if (villageShell(code, name, p[0])) continue;
     // The two construction footprints include the former bridge envelope.
     if (p[0][0] === 399.47 || p[0][0] === 458.44) continue;
     if (wcriSite(name, p) || iconSite(name, p) || societySite(name, p)) continue;

@@ -1,3 +1,4 @@
+import { villageFinish } from "./village-finish.js";
 import { iconMaterial } from "./icon-material.js";
 import { wcriMaterial } from "./wcri-material.js";
 import { visionNames, visionGlass } from "./vision-glass.js";
@@ -319,6 +320,7 @@ export async function loadModels(
           };
         }
         if (name === "Court siding" || name === "Apartment sash") apartmentFinish(o, name);
+        if (name === "Village bays") villageFinish(o.material);
         if (name === "Davis corrugated trim") {
           o.material.onBeforeCompile = (shader) => {
             shader.vertexShader =

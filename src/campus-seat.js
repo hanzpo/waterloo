@@ -1,3 +1,4 @@
+import { villageSeatNear } from "./village-floor.js";
 import { echSeatNear } from "./ech-floor.js";
 import { ev1SeatNear } from "./ev1-floor.js";
 import { ev2SeatNear } from "./ev2-floor.js";
@@ -63,6 +64,7 @@ export function seatNear(p) {
     engineeringSeatNear(p.x, p.z, p.y) ??
     couttsSeatNear(p.x, p.z, p.y) ??
     e3SeatNear(p.x, p.z, p.y) ??
+    villageSeatNear(p.x, p.z, p.y) ??
     echSeatNear(p.x, p.z, p.y) ??
     ercSeatNear(p.x, p.z, p.y) ??
     nrbSeatNear(p.x, p.z, p.y) ??

@@ -1,3 +1,4 @@
+import { villageLocation } from "./village-floor.js";
 import { echLocation } from "./ech-floor.js";
 import { playClaw } from "./claw-machine.js";
 import { wcriLocation } from "./wcri-floor.js";
@@ -234,6 +235,7 @@ function movingLift() {
 // both camera adjustments on the same set of floor plans.
 function planLocation({ x, z, y }) {
   return (
+    villageLocation(x, z, y) ||
     echLocation(x, z, y) ||
     ercLocation(x, z, y) ||
     nrbLocation(x, z, y) ||

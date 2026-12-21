@@ -1,3 +1,4 @@
+import { villageTile } from "./village-city.js";
 import * as T from "three";
 import { asset } from "./asset.js";
 import { canvas, textures } from "./build.js";
@@ -440,7 +441,7 @@ function trees(data, origin, seed, limit) {
 }
 
 function build(key, raw, limit) {
-  const data = universityTile(key,raw);
+  const data = villageTile(key, universityTile(key,raw));
   const Surface = /^[12]_(0|-1|-2)$/.test(key) ? UniversitySheet : Sheet;
   const origin = key.split("_").map((n) => +n * tileSize);
   const seed = hash(origin[0] * 31 + origin[1]);

@@ -1,3 +1,5 @@
+import { villageLevel } from "./village-floor.js";
+import { villageGrade } from "./village-grade.js";
 import { echLevel } from "./ech-floor.js";
 import { societyLevel } from "./society-floor.js";
 import { iconLevel } from "./icon-floor.js";
@@ -722,6 +724,10 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  if (x <= -264 && z <= -142) {
+    const ground = villageLevel(x, z, height) ?? villageGrade(x, z);
+    if (ground !== undefined) return ground;
+  }
   const pas = pasLevel(x, z, height) ?? pasGrade(x, z, height);
   if (pas !== undefined) return pas;
   const pollock = cphLevel(x, z, height);
