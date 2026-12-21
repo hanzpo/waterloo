@@ -33,7 +33,8 @@ const gardenTrees = [
 // The numbered locations follow the museum map. QNC.blend holds the
 // individual stones, bronze plaques, pergola timbers and cedar seating.
 // Each entry gives centre x and z, width, depth, height and yaw in radians.
-const specimens = [
+// The optional last value is the signed base height baked into both meshes.
+export const specimens = [
   // 1
   [47.823, -34.401, 1.65, 1.02, 1.12, -1.29],
   [47.94, -33.274, 1.01, 0.762, 0.65, -1.84],
@@ -74,9 +75,9 @@ const specimens = [
   [69.87, -2.461, 1.944, 0.942, 0.591, 0.214],
   [71.103, -4.312, 1.72, 1.235, 0.926, -0.263],
   [73.171, -2.388, 1.76, 0.864, 0.818, 0.326],
-  [74.965, -3.762, 1.118, 0.882, 0.611, 0.689],
-  [76.697, -3.216, 1.272, 0.923, 0.938, -0.079],
-  [78.012, -1.928, 1.804, 0.991, 0.561, 0.125],
+  [74.965, -3.762, 1.118, 0.882, 0.611, 0.689, -0.235],
+  [76.697, -3.216, 1.272, 0.923, 0.938, -0.079, -0.784],
+  [78.012, -1.928, 1.804, 0.991, 0.561, 0.125, -1.221],
   [71.772, -8.325, 1.571, 1.0, 0.723, 2.461],
   // 42
   [67.985, -10.158, 1.839, 1.323, 0.885, -0.326],
@@ -144,13 +145,14 @@ const seats = [
   [73.797, -40.227, 0.39],
   [56.385, 7.482, 3.108],
 ];
-function footprint(b, x, z, w, d, h, a) {
+function footprint(b, x, z, w, d, h, a, y = 0) {
   const dx = Math.cos(a) * (w - d) * 0.5;
   const dz = -Math.sin(a) * (w - d) * 0.5;
   b.walls
-    .between(-0.19, h - 0.038)
+    .between(y - 0.19, y + h - 0.038)
     .add([x - dx, z - dz], [x + dx, z + dz], d * 0.485, h > 1.15);
-  groveContact(b, x, z, w * 1.61, d * 1.88, 0.038, a);
+  // A flat contact mask would hang over the slope under a lowered stone.
+  if (!y) groveContact(b, x, z, w * 1.61, d * 1.88, 0.038, a);
 }
 
 export function rockGarden(b, data) {
