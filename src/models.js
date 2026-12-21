@@ -1,3 +1,4 @@
+import { collegePanel } from "./college-panel.js";
 import { iconMaterial } from "./icon-material.js";
 import { wcriMaterial } from "./wcri-material.js";
 import { visionNames, visionGlass } from "./vision-glass.js";
@@ -104,6 +105,7 @@ export async function loadModels(
       scene.traverse((o) => {
         if (!o.isMesh) return;
         const name = o.material.name;
+        if (name === "College • fixed lights") o.material = collegePanel();
         if (code === "Society145" || code.startsWith("ICON-"))
           o.material = iconMaterial(name, o.material, textures);
         if (code === "Elora" || code === "Blair" || code === "Fergus" || code === "Hespeler")
