@@ -28,7 +28,9 @@ PRs welcome. One building or one bug per PR, with a before and after screenshot 
 
 ## Credits and license
 
-- Code: MIT
+- Code, 3D models and art: [Virtual Waterloo License](LICENSE). Free to use if you follow two rules:
+  1. No guns, weapons, or anything that may be perceived as such
+  2. Link to the original, [waterloo.hanzpo.com](https://waterloo.hanzpo.com)
 - Map data: © OpenStreetMap contributors, ODbL
 - Elevation and lidar: Open Government Licence – Canada
 - Textures and base meshes: CC0 (Poly Haven, MakeHuman)
