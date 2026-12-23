@@ -1,3 +1,42 @@
+Virtual Waterloo License
+
+Copyright (c) 2026 hanzpo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software, its 3D models, its art and its other files (the "Software"),
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, as long as both of these conditions are met:
+
+1. No guns or weapons
+
+   The Software, and anything that uses any part of it, must not contain,
+   show or simulate guns, weapons, or anything that may be perceived as a gun
+   or a weapon. Paintball, airsoft, laser, water and toy guns count as guns.
+
+2. Link to the original
+
+   Anything that uses any part of the Software must say that it is based on
+   Virtual Waterloo by hanzpo, with a visible link to
+   https://waterloo.hanzpo.com on its start screen or main menu, or at the top
+   of its README if it has neither.
+
+Every copy of the Software, or of any part of it, must include this license.
+Both conditions apply to everyone who receives a copy. This permission ends for
+anyone who does not meet both conditions.
+
+Third-party material keeps its own license. It is listed in public/credits.md
+and public/notices.txt. Earlier versions that were published with the MIT
+License stay under the MIT License.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
 The MIT License
 
 Copyright © 2010-2026 three.js authors
@@ -427,3 +466,29 @@ SOFTWARE.
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+
+Contributions that Aayan Rahman and Leo made to Virtual Waterloo while it was
+under the MIT License:
+
+MIT License
+
+Copyright (c) 2026 hanzpo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
