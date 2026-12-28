@@ -1,6 +1,7 @@
 import type { CityTile, Point } from "./types.ts";
 import * as T from "three";
 import type { Use } from "./property.ts";
+import { wellingtonEntry } from "./wellington-lots.ts";
 import { wayID } from "./city-plan.ts";
 import { lotId, lotPrice, useOf } from "./property.ts";
 import profiles from "./city-profiles.json" with { type: "json" };
@@ -386,7 +387,8 @@ function planOf(
   const id = wayID(row);
   const seed = Math.imul(id ^ (id >>> 16), 0x45d9f3b) >>> 0;
   const road = nearest(x, z, streets);
-  const [front, fraction] = entrance(ring, lengths, road, hints);
+  const [front, fraction] =
+    wellingtonEntry(origin, id) ?? entrance(ring, lengths, road, hints);
   const [a, b] = [ring[front], ring[(front + 1) % ring.length]];
   const small = h <= 3.25 && area < 105;
   const kind =
@@ -677,6 +679,11 @@ export interface LotPlan {
   sides: { bays: number; mode: number; phase: number; door: number }[];
 }
 
+export type CityFacade = (
+  id: number,
+  plan: PlanOf,
+) => ((roof: ReturnType<typeof roofOf>) => void) | undefined;
+
 export function cityBlocks(
   key: string,
   data: CityTile,
@@ -684,6 +691,8 @@ export function cityBlocks(
   grade: Grade,
   material: T.MeshStandardMaterial | T.MeshBasicMaterial,
   known?: Record<string, Profile>,
+  modeled?: ReadonlySet<number[]>,
+  drawFacade?: CityFacade,
 ) {
   const position: number[] = [],
     uv: number[] = [],
@@ -737,7 +746,10 @@ export function cityBlocks(
       retail,
       service,
     } = plan;
+    const exterior = modeled?.has(row);
+    const walls = exterior ? undefined : drawFacade?.(wayID(row), plan);
     const roof = roofOf(plan);
+    walls?.(roof);
     if (plan.splits) {
       const panel: Point[] = [];
       ring.forEach((p, i) => {
@@ -773,6 +785,7 @@ export function cityBlocks(
         seed,
         sides,
       });
+    // Keep door positions and collision lines for custom walls and storefronts.
     for (let i = 0; i < ring.length; i++) {
       const a = ring[i],
         b = ring[(i + 1) % ring.length];
@@ -796,6 +809,7 @@ export function cityBlocks(
         door: doorBay,
       });
       edges.push([...a, ...b, 0.04, foot, plan.top]);
+      if (exterior || walls) continue;
       const spans = plan.visible?.[i] ?? whole;
       for (let j = 0; j < spans.length; j += 2) {
         const from = spans[j],
@@ -821,6 +835,7 @@ export function cityBlocks(
         }
       }
     }
+    if (exterior) continue;
     const tile = roof.eave === plan.top ? 3 : (seed >>> 9) % 3;
     tone.setScalar(0.76 + (0.24 * ((seed >>> 16) % 19)) / 18);
     for (const panel of roof.panels) {

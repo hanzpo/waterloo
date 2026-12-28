@@ -1,3 +1,6 @@
+import { breithauptLevel, breithauptHouses } from "./breithaupt-grade.ts";
+import { victoriaRailLevel } from "./victoria-rail-grade.ts";
+import { victoriaBridgeLevel } from "./victoria-grade.ts";
 import { insideFloor } from "./inside.ts";
 import { westStopLevel } from "./grt-west-pads.ts";
 import { boardwalkLevel } from "./boardwalk-plan.ts";
@@ -100,6 +103,16 @@ type Height = number | undefined;
 // answer wins, so an upper floor comes before the ground below it, and a
 // building before the land around it.
 const outskirts = (x: number, z: number, height: number): Height =>
+  (x > 2400 && x < 4060 && z > 3240 && z < 3325
+    ? breithauptHouses(x, z)
+    : undefined) ??
+  (x > 2296 && x < 2332 && z > 3234 && z < 3271
+    ? breithauptLevel(x, z)
+    : undefined) ??
+  (x >= 8400 && x <= 9490 && z > 3540 && z < 3740
+    ? victoriaRailLevel(x, z, height)
+    : undefined) ??
+  (x >= 9060 && x <= 9350 ? victoriaBridgeLevel(x, z, height) : undefined) ??
   (z < -2479 ? northfieldBridgeLevel(x, z, height) : undefined) ??
   (z > 6517 && z < 7859 ? westStopLevel(x, z) : undefined) ??
   (x < -2900 && z > 2770

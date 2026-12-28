@@ -44,6 +44,7 @@ type Target = Pick<Car, "x" | "z" | "angle"> & {
   label?: string;
   paint?: number;
   v?: number;
+  edge?: Car["edge"] | undefined;
 };
 type Others = { x: number; z: number }[];
 
@@ -54,7 +55,6 @@ const busy = (p: Player) =>
   p.tap ||
   p.seated ||
   p.action ||
-  p.speed > 3 ||
   p.air ||
   p.hop ||
   p.down;
@@ -293,7 +293,7 @@ export function garage(
   }
 
   function nearest(p: Player) {
-    if (busy(p) || !looks.ready()) return;
+    if (busy(p) || p.speed > 3 || !looks.ready()) return;
     let selected: Car | undefined,
       distance = Infinity;
     for (const car of parked.near(p)) {
@@ -306,21 +306,14 @@ export function garage(
     }
     return selected;
   }
-  // Another player's car can be taken while it is stopped. Their own
-  // game puts them out when the server passes the request on.
   function held(p: Player) {
     if (busy(p)) return;
     let selected: Car | undefined,
       distance = Infinity;
     for (const car of active) {
-      if (
-        car.driver === p ||
-        car.entry ||
-        car.locked ||
-        Math.abs(car.velocity ?? 0) > 2
-      )
+      if (car.driver === p || car.entry || car.locked || brought.has(car))
         continue;
-      const d = accessDistance(p, car, walls);
+      const d = accessDistance(p, car, walls, car.velocity);
       if (d < distance) {
         selected = car;
         distance = d;
@@ -332,10 +325,15 @@ export function garage(
     if (
       !car ||
       car.driver ||
+      car.locked ||
+      p.speed > 3 ||
       busy(p) ||
       !Number.isFinite(accessDistance(p, car, walls))
     )
       return false;
+    return board(p, car);
+  }
+  function board(p: Player, car: Car) {
     const start = { x: p.x, z: p.z, angle: p.angle };
     take(car, p);
     getIn(car, start);
@@ -363,10 +361,19 @@ export function garage(
     park(car);
     p.place(x, z, angle, y);
   }
-  function snatch(p: Player, car: Car) {
-    if (!car || car.driver === p) return false;
-    if (car.driver) park(car);
-    return enter(p, car);
+  function snatch(
+    p: Player,
+    car: Car,
+    grab: Pick<Car, "x" | "y" | "z" | "angle" | "velocity"> = car,
+  ) {
+    if (!car || car.driver === p || car.locked || busy(p)) return false;
+    // The other driver can advance several metres during the round trip.
+    // Stop the car at the door the player reached when they pressed F.
+    const door = { ...grab, edge: car.edge };
+    if (!Number.isFinite(accessDistance(p, door, walls, grab.velocity)))
+      return false;
+    park(car, settled(car, grab));
+    return board(p, car);
   }
 
   function step(
@@ -510,11 +517,16 @@ export function garage(
     return pick;
   }
   function hijack(p: Player, target: Target, others: Others = [], sight = 220) {
+    // Check the original door before the replacement occupies the same space.
+    if (
+      busy(p) ||
+      !looks.ready() ||
+      !Number.isFinite(accessDistance(p, target, walls, target.v))
+    )
+      return null;
     const pick = spare(p, target, others, sight);
-    if (!pick) return null;
-    if (enter(p, pick)) return pick;
-    park(pick, pick.origin);
-    return null;
+    if (pick) board(p, pick);
+    return pick;
   }
   // A car someone drove off goes back to its own bay a while after it was
   // left, once neither place is in view and nothing stands in the bay.
@@ -579,6 +591,7 @@ export function garage(
     stage,
     cabins: looks.group,
     nearest,
+    canTake: (p: Player) => !busy(p) && looks.ready(),
     enter,
     leave,
     step,

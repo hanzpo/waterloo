@@ -1,0 +1,169 @@
+#car-radio {
+  position: absolute;
+  right: var(--pad);
+  top: calc(var(--pad) + 76px);
+  width: 282px;
+  display: grid;
+  grid-template-columns: 42px 1fr 36px 36px;
+  container-type: inline-size;
+  align-items: center;
+  background: #10181bdb;
+  border-radius: 6px;
+  text-shadow: none;
+  font-size: 14px;
+  line-height: 1.3;
+  overflow: hidden;
+}
+
+#car-radio > button {
+  height: 52px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding: 0;
+  gap: 3px;
+  background: none;
+}
+
+#car-radio > button:hover,
+#car-radio > button:active {
+  background: #ffffff1e;
+}
+
+#car-radio button:focus-visible {
+  outline-offset: -2px;
+}
+
+#car-radio svg {
+  width: 17px;
+  stroke-width: 2.3;
+}
+
+#radio-power[aria-pressed="true"] svg {
+  stroke: var(--gold);
+}
+
+#car-radio kbd {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 11px;
+  line-height: 1;
+  color: #fffc;
+}
+
+#car-radio > div {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+#car-radio > div > div {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+#radio-station {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+#radio-genre {
+  color: var(--gold);
+  font-size: 12px;
+}
+
+#radio-song,
+#radio-genre {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#radio-song {
+  color: #fffc;
+}
+
+#radio-sound {
+  display: block;
+  padding: 0;
+  background: none;
+  color: var(--gold);
+}
+
+#radio-sound:hover {
+  text-decoration: underline;
+}
+
+#radio-sound kbd {
+  margin-left: 4px;
+  color: white;
+}
+
+#hud:has(#phone.up, #chat form:not([hidden])) #car-radio {
+  display: none;
+}
+
+@media (min-width: 731px) and (max-width: 965px) and (any-pointer: fine) {
+  :where(#hud:has(#target:not([hidden]))) #car-radio {
+    top: calc(var(--pad) + 156px);
+  }
+}
+
+@media (any-pointer: coarse), (max-width: 730px) {
+  #car-radio {
+    top: auto;
+    bottom: calc(var(--bottom) + 10 * var(--u));
+    right: calc(var(--right) + 84 * var(--u));
+    width: clamp(176px, calc(54vw - var(--right) - 84 * var(--u)), 264px);
+    --key: clamp(34px, 10vw, 42px);
+    grid-template-columns: var(--key) 1fr var(--key) var(--key);
+    font-size: 13px;
+  }
+  #car-radio > button {
+    height: 48px;
+  }
+  #car-radio kbd {
+    display: none;
+  }
+  #radio-sound::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(2 * var(--key)) 0 var(--key);
+  }
+}
+
+@media (orientation: portrait) and (any-pointer: coarse),
+  (orientation: portrait) and (max-width: 730px) {
+  #car-radio {
+    top: calc(var(--top) + 45px);
+    bottom: auto;
+    right: var(--right);
+    width: clamp(
+      176px,
+      calc(
+        100vw - var(--left) - var(--right) - clamp(84px, 22dvh, 108px) - 8px
+      ),
+      264px
+    );
+  }
+  #hud:has(#car-radio:not([hidden])) #speed {
+    top: calc(var(--top) + 6px);
+    left: var(--left);
+    right: auto;
+  }
+  #hud:has(#car-radio:not([hidden])) #save {
+    display: none;
+  }
+}
+
+@container (max-width: 254px) {
+  #car-radio > div {
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  #car-radio > div > div {
+    display: block;
+  }
+}

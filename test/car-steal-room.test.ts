@@ -44,10 +44,10 @@ test("Driving and transfers cover the whole registered fleet", () => {
   }
 });
 
-test("The driver must be beside the thief, in that car and nearly stopped", () => {
+test("The driver must be beside the thief in that car, even while moving", () => {
   assert.ok(canSteal(foot, driving(12, 0), 42));
   assert.ok(!canSteal(foot, driving(12, 0), 41));
   assert.ok(!canSteal(foot, driving(30, 0), 42));
-  assert.ok(!canSteal(foot, driving(12, 8), 42));
+  assert.ok(canSteal(foot, driving(12, 8), 42));
   assert.ok(!canSteal(foot, foot, 42));
 });

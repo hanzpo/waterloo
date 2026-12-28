@@ -1,5 +1,6 @@
 import type { Peer } from "./multiplayer.ts";
 import { riding } from "./activity.ts";
+import { bodyImpact } from "./crash-feel.ts";
 import { atFence } from "./fence-work.ts";
 import { activity, game, p } from "./game.ts";
 import { closeIn, lockOn, startGesture } from "./gestures.ts";
@@ -113,8 +114,9 @@ export function separate(dt: number) {
   if (touched) game.world.walls.resolve(p, 0.31);
 }
 
-export function struck(knocked: boolean) {
-  tone(knocked ? 70 : 120, knocked ? 0.35 : 0.12, 0.06, "triangle");
+export function struck(knocked: boolean, speed?: number) {
+  if (speed !== undefined) bodyImpact(p, speed);
+  else tone(knocked ? 70 : 120, knocked ? 0.35 : 0.12, 0.06, "triangle");
   if (knocked) notify("Knocked down");
   game.early("walkers")?.alarm(p.x, p.z, 10);
 }
@@ -123,10 +125,11 @@ function takeHit(
   side: number,
   force: number,
   harm: number,
+  speed?: number,
 ) {
   if (startGesture(p, "react", side)) game.network.gesture(2 * side);
   p.knock(from.x, from.z, force);
-  struck(p.hurt(harm));
+  struck(p.hurt(harm), speed);
 }
 export function hitByVehicle(
   from: { x: number; z: number },
@@ -139,7 +142,13 @@ export function hitByVehicle(
     p.fallOff();
     game.network.flush();
   } else if (now !== "foot") return;
-  takeHit(from, side, 1.6 + speed * 0.45, speed > 4.5 ? 100 : 10 + speed * 8);
+  takeHit(
+    from,
+    side,
+    1.6 + speed * 0.45,
+    speed > 4.5 ? 100 : 10 + speed * 8,
+    speed,
+  );
 }
 export function hitByPedestrian(side: number, from: Player) {
   if (activity() === "foot") takeHit(from, side, 1.7, 15);

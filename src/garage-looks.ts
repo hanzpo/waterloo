@@ -1,6 +1,7 @@
 import type { Car } from "./types.ts";
 import type { vehicleGrid } from "./vehicle-grid.ts";
 import * as T from "three";
+import { fadeVehicle, vehicleRange } from "./scenery-fade.ts";
 import { createCar } from "./car-model.ts";
 import { showroom } from "./car-showroom.ts";
 
@@ -22,8 +23,7 @@ export function carLooks(
   const limit = mobile ? 3 : 10,
     reach = mobile ? 6 : 16,
     soloLimit = mobile ? 4 : 8,
-    soloReach = mobile ? 60 : 110,
-    sight = mobile ? 90 : 140;
+    soloReach = mobile ? 60 : 110;
   const rooms = showroom(limit),
     shown = new Set<Car>(),
     solo = new Set<Car>();
@@ -37,9 +37,10 @@ export function carLooks(
   function finish() {
     contacts = new T.InstancedMesh(
       new T.PlaneGeometry(),
-      material,
+      material.clone(),
       cars.length,
     );
+    fadeVehicle(contacts.material as T.Material);
     contacts.name = "Vehicle contacts";
     contacts.frustumCulled = false;
     contacts.userData.drawOnly = true;
@@ -239,7 +240,7 @@ export function carLooks(
     driven(car: Car, range: number) {
       car.mesh.update(car);
       car.mesh.detail(range, mobile);
-      car.mesh.root.visible = range < sight;
+      car.mesh.root.visible = range < vehicleRange;
       contact(car);
     },
     // The driver is out. Only a damaged car keeps its mesh.

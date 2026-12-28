@@ -54,21 +54,19 @@ function claimTraffic(
   claim: (others: ReturnType<typeof everyoneOutside>) => Car | null | undefined,
 ) {
   const { network, traffic } = game;
-  traffic.take(car);
+  if (car.gone || car.kind !== "car") return;
   const mine = claim(everyoneOutside());
-  if (mine) network.stealTraffic(traffic.plan.vehicles.indexOf(car), mine);
-  else car.gone = false;
+  if (mine) {
+    traffic.take(car);
+    network.stealTraffic(traffic.plan.vehicles.indexOf(car), mine);
+  }
   return mine;
 }
 const everyoneOutside = () => [...game.network.everyone.values()];
 
-export const stealTraffic = (parked: LoopVehicle) =>
+export const stealTraffic = (car: LoopVehicle) =>
   whenReady(() => {
-    if (
-      claimTraffic(parked, (others) =>
-        game.world.fleet.hijack(p, parked, others),
-      )
-    )
+    if (claimTraffic(car, (others) => game.world.fleet.hijack(p, car, others)))
       takeWheel();
   });
 // The player's own car hit this one, so it becomes a car in the fleet.
@@ -86,6 +84,7 @@ export function knockTown(car: TownCar) {
 }
 export const stealTown = (car: TownCar) =>
   whenReady(() => {
+    if (!car.on) return;
     const pick = game.world.fleet.hijack(p, car, everyoneOutside());
     if (!pick) return;
     game.early("town")?.retire(car);
@@ -96,10 +95,16 @@ export const stealTown = (car: TownCar) =>
 // The server decides who has a vehicle. This is the one that the player
 // asked for and has no answer about yet.
 let asked = -1;
+let grab:
+  | (Pick<Car, "id" | "x" | "y" | "z" | "angle" | "velocity"> & { at: number })
+  | undefined;
 export const steal = (car: Car) =>
   whenReady(() => {
-    asked = car.id;
-    game.network.steal(car.id);
+    const at = performance.now();
+    if (grab && at - grab.at < 1000) return;
+    const { id, x, y, z, angle, velocity } = car;
+    grab = { id, x, y, z, angle, velocity, at };
+    game.network.steal(id);
   });
 
 // Moves this player's car or bike to a spot beside them. The server answers
@@ -129,8 +134,9 @@ export function styled(id: number, style: number[], yours: boolean) {
 export function refused(id: number) {
   cancelCar(id);
   const riding = p.car?.id === id || p.board?.code === id;
-  if (riding || asked === id) notify("Someone else has it");
-  asked = -1;
+  if (riding || asked === id || grab?.id === id) notify("Someone else has it");
+  if (grab?.id === id) grab = undefined;
+  if (asked === id) asked = -1;
   if (!riding) return false;
   if (p.car) game.world.fleet.leave(p, true);
   else p.place(p.x, p.z, p.angle, p.y);
@@ -139,8 +145,14 @@ export function refused(id: number) {
 }
 export function yours(id: number) {
   const { fleet } = game.world;
-  asked = -1;
-  if (!fleet.snatch(p, fleet.cars[id])) return false;
+  if (grab?.id !== id) return false;
+  const door = grab;
+  grab = undefined;
+  if (
+    performance.now() - door.at > 1500 ||
+    !fleet.snatch(p, fleet.cars[id], door)
+  )
+    return false;
   takeWheel();
   return true;
 }

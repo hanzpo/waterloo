@@ -3,6 +3,7 @@ import type { SceneMesh } from "./types.ts";
 import { campusDecoder } from "./campus-decoder.ts";
 import { campusUploads } from "./campus-uploads.ts";
 import * as T from "three";
+import { sceneryRange } from "./graphics.ts";
 import { asset } from "./asset.ts";
 import { maskLeaves } from "./leaf-cards.ts";
 import { unpackDistance } from "./distant-mesh.ts";
@@ -153,10 +154,8 @@ function host(entry: CampusEntry, player: { x: number; z: number }) {
   const root = (entry.root = new T.Group());
   root.add(shell, entry.caster);
   root.name = code;
-  const [x, z] = models[code];
-  root.userData.range = 300;
-  if (code === "CM") root.userData.rangeDistance = distance;
-  root.userData.center = new T.Vector3(x, baseOf(code), z);
+  root.userData.range = sceneryRange;
+  root.userData.rangeDistance = distance;
   let near: boolean | undefined = false;
   root.userData.detail = (
     _camera: unknown,

@@ -1,3 +1,4 @@
+import type { Inside } from "./inside.ts";
 import type { Flight } from "./levels.ts";
 import type { LotPlan } from "./city-buildings.ts";
 import type { Walls, WallEdge } from "./motion.ts";
@@ -142,6 +143,7 @@ function recorder(walls: Walls, lo: number, hi: number, list: WallEdge[]) {
 }
 
 export interface Built {
+  shop: Inside["shop"];
   group: T.Group;
   edges: WallEdge[];
   floor(x: number, z: number, h: number): number | undefined;
@@ -962,6 +964,7 @@ export function buildInterior(lot: LotPlan, walls: Walls): Built {
   }
 
   // Every storey gets its own furniture at its own height.
+  let shop: Built["shop"];
   let till: Built["till"] = null;
   const office = (k: number) => {
     const from = stairs ? hall + 0.3 : 0.6;
@@ -1088,6 +1091,31 @@ export function buildInterior(lot: LotPlan, walls: Walls): Built {
         till = { x, z, y: levels[0] };
       }
       const store = D > 10 ? 2.8 : 0;
+      const sales = D - store;
+      const speakers: [number, number, number][] = [];
+      const height = Math.min(
+        levels[0] + 4.9,
+        (levels[1] ?? top + slab) - slab - 0.14,
+      );
+      const nx = Math.min(8, Math.ceil((W + shift) / 10));
+      const nz = Math.min(8, Math.ceil(sales / 10));
+      for (let i = 0; i < nx; i++)
+        for (let j = 0; j < nz; j++) {
+          const u = ((W + shift) * (i + 0.5)) / nx - shift;
+          const v = (sales * (j + 0.5)) / nz;
+          if (stairs && u >= 0 && u < hall && v < stairFrom + run) continue;
+          const [x, z] = world(u, v);
+          if (inPolygon(inner, x, z)) speakers.push([x, height, z]);
+        }
+      if (!speakers.length) {
+        const [x, z] = world(doorAt, doorV);
+        speakers.push([x, height, z]);
+      }
+      const room = { id: lot.id, size: Math.max(W + shift, sales), speakers };
+      shop = (x, z, y) =>
+        Math.abs(y - ground) < 1.45 && localOf([x, z])[1] - v0 < sales
+          ? room
+          : undefined;
       if (store) partition(0, 0, D - store, W, D - store, [W / 2 - 0.45]);
       for (let U = from + 3; U + 0.9 < W - 1; U += 2.1)
         for (let V = hallDepth + 0.4; V < D - store - 1.5; V += 4.6) {
@@ -1153,6 +1181,7 @@ export function buildInterior(lot: LotPlan, walls: Walls): Built {
     group,
     edges,
     contains,
+    shop,
     floor: (x, z, h) =>
       contains(x, z) ? levelAt(x, z, h, levels, flights) : undefined,
     door: {

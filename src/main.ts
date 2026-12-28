@@ -13,7 +13,7 @@ import { installCampusLifts } from "./campus-lifts.ts";
 import { restingSaw } from "./chainsaw.ts";
 import { city } from "./city.ts";
 import { bindControls, chat } from "./controls.ts";
-import { crashed, damaged, startCrashFeel } from "./crash-feel.ts";
+import { bodyImpact, crashed, damaged, startCrashFeel } from "./crash-feel.ts";
 import { plantBanks } from "./creek-planting.ts";
 import { counterService } from "./davis-service.ts";
 import { installPoster } from "./dc-poster.ts";
@@ -52,6 +52,7 @@ import {
   styled,
   yours,
 } from "./my-vehicle.ts";
+import { loadTreeViews } from "./tree-views.ts";
 import { townTraffic } from "./town-traffic.ts";
 import { trackOcclusion } from "./occlusion.ts";
 import { startOpening } from "./opening.ts";
@@ -95,7 +96,7 @@ async function loadBuildings(loader: GLTFLoader) {
 }
 
 // Loads the files that the first picture needs.
-async function loadParts(loader: GLTFLoader) {
+async function loadParts(loader: GLTFLoader, account: Promise<void>) {
   let done = 0;
   const load = async (name: string) => {
     const model = await loader.loadAsync(asset("/" + name + ".glb"));
@@ -103,10 +104,9 @@ async function loadParts(loader: GLTFLoader) {
     $("progress").style.setProperty("--p", progress + "%");
     return model;
   };
-  const [geo, campus, rig, moves, portrait, lime, trees] = await Promise.all([
+  const [geo, rig, moves, portrait, lime, trees, campus] = await Promise.all([
     fetch(asset("/campus.json")).then((r): Promise<Campus> => r.json()),
-    loadBuildings(loader),
-    loadRig(p.appearance as number, load),
+    account.then(() => loadRig(p.appearance as number, load)),
     loadMoves(asset("/anim/moves.json")),
     load("portrait").catch((error: unknown) => {
       console.warn("Using basic characters until portraits load", error);
@@ -116,6 +116,8 @@ async function loadParts(loader: GLTFLoader) {
     Promise.all(
       ["sugar-maple", "silver-birch", "norway-spruce", "art/Willow"].map(load),
     ),
+    loadBuildings(loader),
+    loadTreeViews(),
     document.fonts.ready,
   ]);
   rig.model.animations.push(...Object.values(moves));
@@ -135,8 +137,8 @@ function furnish(loader: GLTFLoader) {
       showroom(models);
       boards.bikes(world.bikes);
       surface.precompile?.(world.fleet.cabins)?.catch(() => {});
-      traffic.models(models[1], models[2]);
-      game.early("town")?.models(models);
+      traffic.models(models[1], models[2], game.cast);
+      game.early("town")?.models(models, game.cast);
     })
     .catch(console.error);
   const herbs = art(loader, [
@@ -172,6 +174,7 @@ function buildWorld(
     mobile: mobileGraphics,
     tone,
     hit: hitByVehicle,
+    impact: bodyImpact,
     alarm: (x, z) => game.early("walkers")?.alarm(x, z, 12),
   });
   world.traffic = game.set("traffic", traffic);
@@ -181,6 +184,7 @@ function buildWorld(
     townTraffic(world, {
       mobile: mobileGraphics,
       hit: hitByVehicle,
+      impact: bodyImpact,
       alarm: (x, z) => game.early("walkers")?.alarm(x, z, 12),
       *others() {
         yield* traffic.obstacles();
@@ -391,8 +395,7 @@ async function init() {
   const { loader, light, gate, hitch } = startEngine();
   const profile = savedProfile();
   $("save").onclick = saveProgress;
-  await openAccount(profile);
-  const parts = await loadParts(loader);
+  const parts = await loadParts(loader, openAccount(profile));
   let wash: Loop["wash"] | undefined;
   const { train, halls } = buildWorld(loader, parts, (chairs) =>
     wash?.register(chairs),

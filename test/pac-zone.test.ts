@@ -131,7 +131,7 @@ test("PAC 1058 · Both vestibule leaves, locker bench and washroom alcoves", () 
     [33.312, -18.861],
     [33.32, -21.616],
     [33.32, -22.505],
-    [33.312, -23.771],
+    [33.312, -24.3], // Step clear of the swinging door before turning.
     [34.031, -24.16],
     [36.971, -24.123],
     [37.349, -24.936],

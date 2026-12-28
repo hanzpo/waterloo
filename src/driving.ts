@@ -243,12 +243,13 @@ export function accessDistance(
     edge?: Car["edge"] | undefined;
   },
   walls: Walls,
+  speed = 0,
 ) {
   const dx = person.x - car.x,
     dz = person.z - car.z;
   if (
-    Math.abs(dx) > 2.8 ||
-    Math.abs(dz) > 2.8 ||
+    Math.abs(dx) > 3.6 ||
+    Math.abs(dz) > 3.6 ||
     person.y - car.y! > 0.75 ||
     car.y! - person.y > 1.3
   )
@@ -258,7 +259,13 @@ export function accessDistance(
   const across = c * dx - s * dz,
     along = s * dx + c * dz;
   const side = Math.sign(across);
-  const d = Math.hypot(Math.abs(across) - halfWidth, along - 0.16);
+  // Let the player reach for a passing door just before it draws level.
+  const lead = clamp(speed * 0.12, -1.1, 1.1);
+  const gap = along - 0.16;
+  const d = Math.hypot(
+    Math.abs(across) - halfWidth,
+    gap - clamp(gap, Math.min(0, lead), Math.max(0, lead)),
+  );
   if (Math.abs(across) < 0.74 || d > 1.44) return Infinity;
   const door = carPoint(car, side * halfWidth, 0.16);
   for (let k = 0.2; k <= 1; k += 0.2) {
@@ -280,7 +287,10 @@ export function accessDistance(
   const look =
     (door.x - person.x) * Math.sin(person.angle) +
     (door.z - person.z) * Math.cos(person.angle);
-  return d - (0.42 * look) / Math.max(d, 0.1);
+  return (
+    d -
+    (0.42 * look) / Math.max(Math.hypot(Math.abs(across) - halfWidth, gap), 0.1)
+  );
 }
 
 // Test the whole path out of each door. A free spot behind a fence is

@@ -37,6 +37,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 - The target is photoreal, like GTA V. Low poly is only for performance. It is never the style.
 - Match the real place. Use photos, Street View, Google Earth, CanElevation LiDAR, floor plans and walkthrough videos.
 - Make signs, doors, windows and door buttons as decals and textures from photos, not as shapes that stick out.
+- Use real logos from original artwork or clear storefront photos. Credit the source in `public/credits.md`. If the logo can’t be verified, leave it off. Never draw or typeset an imitation.
 - Trees: use only the high-res models (sugar maple, silver birch, Norway spruce, willow). Never use the icosahedron crowns.
 - No coplanar faces, no flicker, no floating objects. Ground and paving must not cross. Hand-made ground must join the OSM base with no gaps and no clipping.
 - Do the places that players visit first: DC, SCH, CPH, DWE, the Plaza, Laurier. A place that few players visit (Tatham) gets a clean model and nothing more.

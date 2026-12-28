@@ -355,6 +355,7 @@ export function validTraffic(
     event[1] >= -1 &&
     event[1] < 64 &&
     validCar(event[2]) &&
+    !isSpare(event[2]) &&
     Number.isFinite(event[3]) &&
     Number.isFinite(event[4]) &&
     (onFoot(state) || (validSnapshot(state) && carOf(state) >= 0)) &&
@@ -515,11 +516,28 @@ export function validSign(event: unknown, state: State): event is SignRequest {
   );
 }
 export function canSteal(thief: State, driver: State, car: number) {
+  if (
+    !onFoot(thief) ||
+    thief[4] > 2 ||
+    !validSnapshot(driver) ||
+    carOf(driver) !== car ||
+    driver[0] !== thief[0] ||
+    driver[13] & 12 ||
+    Math.abs((driver[9] ?? 0) - (thief[9] ?? 0)) > 1.6
+  )
+    return false;
+  // The displayed car trails its last packet. Allow travel along its lane
+  // during that delay, never extra reach across the street.
+  const dx = thief[1] - driver[1],
+    dz = thief[2] - driver[2];
+  const s = Math.sin(driver[3]),
+    c = Math.cos(driver[3]);
+  const across = Math.abs(dx * c - dz * s);
+  const along = (dx * s + dz * c) * (driver[13] & 2 ? -1 : 1);
   return (
-    validSnapshot(driver) &&
-    carOf(driver) === car &&
-    driver[0] === thief![0] &&
-    driver[5] < 3 &&
-    Math.hypot(driver[1] - thief![1], driver[2] - thief![2]) < 7
+    across >= 0.45 &&
+    across < 2.75 &&
+    along < 3 &&
+    along > -Math.min(6.4, 1.8 + driver[5] * 0.24)
   );
 }

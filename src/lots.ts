@@ -84,6 +84,32 @@ export function lotAt(x: number, z: number, reach: number) {
   return best;
 }
 
+// Nearby storefronts share the entrance grid with the property prompt.
+export function shopsNear(x: number, z: number) {
+  const reach = 90;
+  let shops = 0;
+  for (
+    let i = Math.floor((x - reach) / cell);
+    i <= Math.floor((x + reach) / cell);
+    i++
+  )
+    for (
+      let j = Math.floor((z - reach) / cell);
+      j <= Math.floor((z + reach) / cell);
+      j++
+    ) {
+      const block = grid.get(i + "," + j);
+      if (!block) continue;
+      for (const { kind, entry } of block)
+        if (
+          kind === "shop" &&
+          (entry[0] - x) ** 2 + (entry[1] - z) ** 2 < reach ** 2
+        )
+          shops++;
+    }
+  return shops;
+}
+
 // Lots that the game knows about, nearest first.
 export function lotsNear(x: number, z: number, count: number) {
   return [...lots.values()]

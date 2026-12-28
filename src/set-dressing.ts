@@ -83,6 +83,7 @@ import { eastGrade, plazaDatum, engineeringDatum } from "./east-grade.ts";
 import { station, rotation, levels } from "./engineering-floor.ts";
 import { engineeringHeight } from "./engineering.ts";
 import { chemistryGrade } from "./chemistry-grade.ts";
+import { fadeVehicle, vehicleRange } from "./scenery-fade.ts";
 import { distanceBatches } from "./detail.ts";
 import { courtTransport } from "./quantum-court.ts";
 import { rampFrame, heightAt } from "./science-court-floor.ts";
@@ -232,6 +233,7 @@ export function placeCopies(
       car || painted || (o.material as T.MeshPhysicalMaterial).transmission
         ? carFinish(o.material)
         : o.material.clone();
+    if (car) fadeVehicle(mat);
     if (!car && /gap|trim|mirror|lamp|light/.test(mat.name)) {
       mat.polygonOffset = true;
       mat.polygonOffsetUnits = -1;
@@ -248,7 +250,7 @@ export function placeCopies(
   batch.userData.center = new T.Box3()
     .setFromObject(batch)
     .getCenter(new T.Vector3());
-  batch.userData.range = length > 3 ? 135 : 82;
+  batch.userData.range = car ? vehicleRange : length > 3 ? 135 : 82;
   world.group.add(batch);
   const bike = batch.children.some((mesh) =>
     ((mesh as T.Mesh).material as T.Material).name.includes("bicycle"),

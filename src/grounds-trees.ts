@@ -22,6 +22,7 @@ import { uwpCrown } from "./uwp-gardens.ts";
 import { engineeringHeight } from "./engineering.ts";
 import { eastGrade } from "./east-grade.ts";
 import { serviceGrade } from "./service-grade.ts";
+import { addTreeViews, treeFinish } from "./tree-views.ts";
 import { distanceBatches } from "./detail.ts";
 import { westGrade } from "./porter-grade.ts";
 import { pacGrade } from "./pac-grounds.ts";
@@ -116,6 +117,7 @@ export function forest(world: World, data: Campus, models: GLTF[]) {
       .between(base - 0.42, base + 4.092)
       .add([x, z], [x, z], species === 3 ? 0.562 : 0.18);
   }
+  addTreeViews(world.group, groups);
   for (const batch of treeBatches(groups, models)) {
     world.group.add(batch);
     distanceBatches(world, batch, "tree");
@@ -163,7 +165,11 @@ export function treeBatches(groups: Map<string, T.Matrix4[]>, models: GLTF[]) {
             );
         };
       }
-      const mesh = new T.InstancedMesh(o.geometry, o.material, list.length);
+      const mesh = new T.InstancedMesh(
+        o.geometry,
+        treeFinish(o.material),
+        list.length,
+      );
       list.forEach((m: T.Matrix4, i: number) =>
         mesh.setMatrixAt(
           i,

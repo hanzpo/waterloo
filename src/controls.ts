@@ -23,6 +23,7 @@ import {
   resumeLock,
 } from "./pointer-look.ts";
 import { interact } from "./prompts.ts";
+import { bindRadio, radioKey } from "./radio-controls.ts";
 import { notify } from "./toast.ts";
 import { toggleSound } from "./tones.ts";
 
@@ -84,6 +85,17 @@ function bindKeys(talk: ReturnType<typeof chat>) {
       if (e.ctrlKey || e.altKey) return;
       e.preventDefault();
       changeRideView();
+      return;
+    }
+    if (
+      !e.ctrlKey &&
+      !e.altKey &&
+      !isTyping(e) &&
+      !phone.shown &&
+      !wheel.shown &&
+      radioKey(e.code)
+    ) {
+      e.preventDefault();
       return;
     }
     keys.add(e.code);
@@ -157,6 +169,7 @@ function bindButtons(talk: ReturnType<typeof chat>) {
     if (interact()) standUp();
     else wave();
   });
+  bindRadio();
   bindPads(jump);
   addEventListener("orientationchange", releasePads);
   panel.oncancel = (e) => {

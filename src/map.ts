@@ -114,8 +114,11 @@ export function maps({
     drawChart(g, true);
     if (route) drawBusRoute(g, route, view.scale);
     way.draw(g, ratio / scale);
+    const lots = ownedLots(),
+      cars = [...carsOut(player.car)];
     atlasLabels(g, atlas, {
       places: route?.points ?? directory,
+      icons: [...lots, ...cars],
       selected,
       target,
       player,
@@ -128,14 +131,14 @@ export function maps({
       waypointPin(g, 26);
       g.restore();
     }
-    for (const lot of ownedLots()) {
+    for (const lot of lots) {
       g.save();
       g.translate(lot.x, lot.z);
       g.scale(ratio / scale, ratio / scale);
       lotIcon(g, 22, lot.kind);
       g.restore();
     }
-    for (const car of carsOut(player.car)) {
+    for (const car of cars) {
       g.save();
       g.translate(car.x, car.z);
       g.rotate(-car.angle);

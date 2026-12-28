@@ -35,9 +35,8 @@ export function homeScreen(center: Vector3, enter: () => void) {
   button.onclick = go;
   addEventListener("keydown", key);
   if (swipes) addEventListener("touchend", swipe);
-  return (dt: number, camera: PerspectiveCamera, turn = 0) => {
+  return (dt: number, camera: PerspectiveCamera) => {
     angle += dt * 0.055;
-    const at = angle + turn;
     const t = Math.tan((camera.fov * Math.PI) / 360),
       side = 1 + (camera.aspect * t) ** 2 + t * t;
     let pitch = 0.84;
@@ -47,9 +46,9 @@ export function homeScreen(center: Vector3, enter: () => void) {
     }
     const r = height / Math.tan(pitch);
     camera.position.set(
-      center.x + Math.sin(at) * r,
+      center.x + Math.sin(angle) * r,
       center.y + height,
-      center.z + Math.cos(at) * r,
+      center.z + Math.cos(angle) * r,
     );
     camera.lookAt(center);
     camera.updateMatrixWorld();

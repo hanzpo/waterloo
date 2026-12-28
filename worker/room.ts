@@ -662,7 +662,7 @@ export class CampusRoom extends DurableObject {
   }
 
   steal({ ws, peer, now }: Sender, [, id]: StealRequest) {
-    if (now - (peer.stole ?? 0) < 1000) return;
+    if (now - (peer.stole ?? 0) < 1000) return this.post(ws, ["refused", id]);
     peer.stole = now;
     if (this.vehicles.lockedFor(id, peer))
       return this.post(ws, ["refused", id]);

@@ -12,7 +12,6 @@ import {
   firstArrival,
 } from "./places.ts";
 import { face, resetDistance } from "./player-camera.ts";
-import { moveLength } from "./pose.ts";
 import { hideToast } from "./toast.ts";
 import { tone } from "./tones.ts";
 import { scooterGrid } from "./vehicle-grid.ts";
@@ -93,17 +92,4 @@ export function enter(place: Place, counter?: number) {
 export function spawn() {
   const { x, z, yaw } = firstArrival();
   stand({ x, z, yaw, pitch: 0.022 }, true);
-}
-
-// A player who was knocked down gets up at a new place, one time.
-let moved = false;
-export function respawn() {
-  if (!p.down) moved = false;
-  else if (!moved && p.down <= moveLength.get_up) {
-    const { down, state, time, health } = p;
-    moved = true;
-    letGo();
-    spawn();
-    Object.assign(p, { down, state, time, health });
-  }
 }

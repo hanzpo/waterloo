@@ -15,7 +15,8 @@ import type { Player, Walls } from "./motion.ts";
 import type { World } from "./world.ts";
 
 import type { actorLibrary } from "./actor-library.ts";
-import { level } from "./graphics.ts";
+import { vehicleRange as show } from "./scenery-fade.ts";
+import { trafficDriver } from "./traffic-driver.ts";
 import { createCar } from "./car-model.ts";
 import { createBus, lfs } from "./bus-model.ts";
 import { busDent } from "./bus-crush.ts";
@@ -61,12 +62,17 @@ type Struck = { struck?: (car: LoopCar) => unknown };
 
 export function roadTraffic(
   world: World,
-  { mobile = false, tone, hit, alarm }: OptionsParts = {} as OptionsParts,
+  {
+    mobile = false,
+    tone,
+    hit,
+    alarm,
+    impact,
+  }: OptionsParts = {} as OptionsParts,
 ) {
   const plan = trafficPlan();
   const { vehicles } = plan;
-  const show = mobile ? (level === "low" ? 75 : 95) : 150,
-    sense = 130,
+  const sense = 130,
     solid = 70;
   const nearby: Bus[] = vehicles.filter((car) => car.kind === "bus");
   const share = busShare();
@@ -131,7 +137,7 @@ export function roadTraffic(
       }
       for (const car of nearby) car.mesh = make();
     }));
-  const touch = roadHits({ hit, alarm });
+  const touch = roadHits({ hit, alarm, impact });
   const people: Obstacle[] = [];
   function sound(car: LoopVehicle | Bus, d: number) {
     const g = clamp(1 - d / 75, 0, 1);
@@ -184,9 +190,9 @@ export function roadTraffic(
     pedestrians: Player[],
     reach: number,
   ) {
-    if (onFoot(p)) touch(body, pose, p, true);
+    if (onFoot(p)) touch(body, pose, p, "self");
     for (const n of pedestrians)
-      if (!n.down && within(n, pose, reach)) touch(body, pose, n, false);
+      if (!n.down && within(n, pose, reach)) touch(body, pose, n, "walker");
   }
   function present(
     car: LoopVehicle | Bus,
@@ -284,6 +290,20 @@ export function roadTraffic(
         continue;
       const body = { width: 1.82, length: car.length, y: car.y, v };
       strike(body, car, p, pedestrians, 6);
+      // The other player's game owns the fall. The driver hears contact now.
+      if (car === p.car && peers) {
+        for (const peer of peers.values()) {
+          if (
+            peer.zone !== "world" ||
+            peer.car ||
+            peer.aboard ||
+            peer.state === "down" ||
+            !within(peer, car, 6)
+          )
+            continue;
+          touch(body, car, peer, "peer");
+        }
+      }
     }
     for (const e of events)
       if (e.type === "horn") sound(e.car, e.car.range ?? Infinity);
@@ -295,7 +315,7 @@ export function roadTraffic(
       if (car.mesh?.root.visible && !car.gone) yield car;
     for (const car of nearby) if (car.line && car.mesh?.root.visible) yield car;
   };
-  update.parked = (
+  update.beside = (
     p: { x: number; y: number; z: number; angle: number },
     walls: Walls,
   ) => {
@@ -303,8 +323,7 @@ export function roadTraffic(
       distance = Infinity;
     for (const car of vehicles) {
       if (car.kind !== "car" || car.gone || !car.mesh?.root.visible) continue;
-      if (car.v > 2) continue;
-      const d = accessDistance(p, car, walls);
+      const d = accessDistance(p, car, walls, car.v);
       if (d < distance) {
         best = car;
         distance = d;
@@ -329,13 +348,18 @@ export function roadTraffic(
   update.routes = () => service?.routes;
   update.label = (player: Player) =>
     ride.label(player) ?? service?.label(player);
-  update.models = (sedan: CarModel, suv: CarModel) => {
+  update.models = (
+    sedan: CarModel,
+    suv: CarModel,
+    cast: ReturnType<typeof actorLibrary>,
+  ) => {
     for (const car of vehicles) {
       if (car.kind !== "car") continue;
       const model = car.label === "SUV" ? suv : sedan;
       car.mesh = createCar(
-        { scene: model.scene, scenes: [model.scene, model.scenes?.[1]] },
+        model,
         { length: car.length, paint: car.paint },
+        trafficDriver(cast, car.id),
       );
       car.mesh.root.visible = false;
       world.group.add(car.mesh.root);

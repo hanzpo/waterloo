@@ -1,3 +1,6 @@
+import { victoriaRail } from "./victoria-rail.ts";
+import { victoriaStreet, victoriaTrees } from "./victoria-street.ts";
+import { victoriaBridge } from "./victoria-bridge.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type {
   SceneMesh,
@@ -40,10 +43,22 @@ import { surveyLimit } from "./university-grade.ts";
 import * as T from "three";
 import { asset } from "./asset.ts";
 import { cityBlocks, cityBuildingMaterial } from "./city-buildings.ts";
+import { weberRail, weberRailRoads, weberRailTracks } from "./weber-rail.ts";
+import { weberVerge } from "./weber-verge.ts";
+import { weberZion } from "./weber-zion.ts";
 import { weberDeck } from "./weber-bridge.ts";
 import { weberBridge, weberCycles } from "./weber-bridge-mesh.ts";
 import { bauerDrive } from "./bauer-drive.ts";
+import { noeckerDrives } from "./noecker.ts";
+import { marshallDrives } from "./marshall.ts";
+import { weberHouseDrives } from "./weber-houses.ts";
+import { weberCorridor } from "./weber-corridor.ts";
+import { weberStreet } from "./weber-street.ts";
+import { lodgeStreet, lodgeTrees } from "./lodge-street.ts";
+import { kitchenerStreets } from "./kitchener-streets.ts";
+import { weberSignals } from "./weber-utilities.ts";
 import { kingFrontage } from "./king-frontage.ts";
+import { lincolnRoad, lincolnTrees, poolClearance } from "./lincoln-road.ts";
 import { clearLots, placeLots } from "./lots.ts";
 import { roadsideShelters } from "./grt-market.ts";
 import { westStopPad } from "./grt-west-pads.ts";
@@ -68,6 +83,8 @@ import { northfieldApproaches } from "./northfield-bridge-city.ts";
 import { northfieldBridge } from "./northfield-bridge-mesh.ts";
 import { parkTile } from "./park-city.ts";
 import { parkGrade } from "./park-grade.ts";
+import { viewDistance } from "./graphics.ts";
+import { addTreeViews } from "./tree-views.ts";
 import { treeBatches } from "./grounds-trees.ts";
 import { cityTrees, unpack } from "./city-trees.ts";
 import { distanceBatches } from "./detail.ts";
@@ -349,7 +366,16 @@ export function buildCityTile(
     };
   }
   if (town) {
-    const laid = layTown(town, origin, Surface, even, road, path, mats.paint);
+    town = weberRailTracks(key, town);
+    const laid = layTown(
+      noeckerDrives(key, marshallDrives(key, weberHouseDrives(key, town))),
+      origin,
+      Surface,
+      even,
+      road,
+      path,
+      mats.paint,
+    );
     if (laid) group.add(laid);
   }
   if (streets) {
@@ -390,7 +416,10 @@ export function buildCityTile(
         ),
       );
   }
-  const ribbons = farmersMarketLanes(key, northfieldApproaches(key, data.r));
+  const ribbons = weberRailRoads(
+    key,
+    farmersMarketLanes(key, northfieldApproaches(key, data.r)),
+  );
   const paved = new Set(town?.ways);
   for (let i = 0; i < ribbons.length; i++) {
     if (!ribbons[i] || widths?.[i] || paved.has(wayID(data.r[i]))) continue;
@@ -408,7 +437,10 @@ export function buildCityTile(
     } else layRibbon(sheet, key, cls, unpack(flat, origin), half, height);
   }
   westStopPad(key, path);
+  if (key === "23_8") victoriaBridge(group, frontage);
   const host: { details: Detail[] } = { details: [] };
+  weberRail(key, group, frontage, host.details);
+  weberZion(key, group, frontage);
   if (key === "3_5" && streets?.allen)
     allenStation(group, frontage, host.details);
   kingWestShelters(key, group, frontage, host.details);
@@ -419,13 +451,64 @@ export function buildCityTile(
     boardwalkPlaza(group, frontage, host.details);
   }
   if (key === "1_2") bauerDrive(group, frontage);
-  const blocks = kingFrontage(
+  victoriaRail(key, group, frontage, host.details);
+  const fronts = kingFrontage(
     key,
     data,
     group,
     frontage,
     host.details,
     road,
+    path,
+  );
+  const { blocks, modeled: weberLots } = weberStreet(
+    key,
+    fronts,
+    group,
+    frontage,
+    host.details,
+    road,
+  );
+  const modeled = lincolnRoad(
+    key,
+    blocks,
+    weberLots,
+    group,
+    frontage,
+    host.details,
+    path,
+  );
+  const lodge = lodgeStreet(
+    key,
+    blocks,
+    group,
+    frontage,
+    host.details,
+    road,
+    modeled,
+  );
+  const properties = town?.houses
+    ? { ...blocks, b: [...blocks.b, ...town.houses] }
+    : blocks;
+  const frontsModeled = lodge?.modeled ?? modeled;
+  const kitchener = kitchenerStreets(
+    key,
+    properties,
+    frontsModeled,
+    group,
+    frontage,
+    host.details,
+    path,
+    road,
+  );
+  const victoria = victoriaStreet(
+    key,
+    properties,
+    group,
+    frontage,
+    host.details,
+    road,
+    kitchener?.modeled ?? frontsModeled,
     path,
   );
   if (key === "2_-11" || key === "16_3")
@@ -439,30 +522,43 @@ export function buildCityTile(
     if (m) group.add(m);
   }
   limitWalls(frontage, group);
+  const corridor = weberCorridor(key, group, frontage, host.details);
   const { mesh, edges, lots } = cityBlocks(
     key,
-    town?.houses ? { ...blocks, b: [...blocks.b, ...town.houses] } : blocks,
+    properties,
     origin,
     tileHeight,
     mats.building,
     town?.homes,
+    victoria?.modeled ?? kitchener?.modeled ?? frontsModeled,
+    kitchener && corridor
+      ? (id, plan) => kitchener.facade(id, plan) ?? corridor.facade(id, plan)
+      : (kitchener?.facade ?? corridor?.facade),
   );
+  corridor?.finish();
+  kitchener?.finish(edges);
+  lodge?.walls(edges);
+  victoria?.walls(edges);
   if (town?.things) {
-    const things = townThings(town, origin, groundY);
+    const things = townThings(weberSignals(key, town), origin, groundY);
     group.add(things.group);
     for (const edge of things.edges) edges.push(edge);
   }
   for (const edge of frontage) edges.push(edge);
   if (mesh) group.add(mesh);
   const grove = cityTrees(
-    data,
+    poolClearance(key, data),
     origin,
     seed,
     models ? limit : 0,
     widths,
     streets,
-    town,
+    victoriaTrees(
+      origin,
+      weberVerge(key, origin, lodgeTrees(key, origin, lincolnTrees(key, town))),
+    ),
   );
+  if (models?.length) addTreeViews(group, grove.groups);
   for (const batch of models?.length ? treeBatches(grove.groups, models) : []) {
     group.add(batch);
     distanceBatches(host, batch, "tree");
@@ -626,7 +722,7 @@ export function city(
       ]);
       if (!tile.dropped) waiting.push([tile, data, streets, town]);
     } catch {
-      tiles.delete(key);
+      if (!tile.dropped) tiles.delete(key);
     }
   }
   function settle([tile, raw, streets, town]: (typeof waiting)[number]) {
@@ -665,36 +761,45 @@ export function city(
       else o.geometry?.dispose();
     });
   }
+  const range = reach.load * scale;
+  const lead = Math.max(0, viewDistance + 96 - range);
   function update(x: number, z: number) {
+    const moved = last ? Math.hypot(x - last[0], z - last[1]) : Infinity;
+    if (!waiting.length && moved < 20) return;
+    const gap = (i: number, j: number, px = x, pz = z) =>
+      Math.hypot(
+        Math.max(0, i * tileSize - px, px - (i + 1) * tileSize),
+        Math.max(0, j * tileSize - pz, pz - (j + 1) * tileSize),
+      );
+    const distance = (tile: Tile) => {
+      const [i, j] = tile.key.split("_").map(Number);
+      return gap(i, j);
+    };
+    if (known && moved >= 20) {
+      // On medium the stream barely clears the horizon. Fetch the next
+      // blocks ahead of travel without widening the whole loaded ring.
+      const ahead = last && moved < 100 ? lead / moved : 0;
+      const px = x + (last ? (x - last[0]) * ahead : 0);
+      const pz = z + (last ? (z - last[1]) * ahead : 0);
+      last = [x, z];
+      const r = Math.ceil((range + lead) / tileSize) + 1,
+        ci = Math.floor(x / tileSize),
+        cj = Math.floor(z / tileSize);
+      for (let i = ci - r; i <= ci + r; i++)
+        for (let j = cj - r; j <= cj + r; j++) {
+          const key = i + "_" + j;
+          if (!known.has(key) || tiles.has(key)) continue;
+          if (gap(i, j) < range || (ahead && gap(i, j, px, pz) < range))
+            void load(key);
+        }
+      for (const tile of tiles.values())
+        if (distance(tile) > reach.drop * scale) drop(tile);
+    }
     for (let i = waiting.length - 1; i >= 0; i--)
       if (waiting[i][0].dropped) waiting.splice(i, 1);
     if (waiting.length) {
-      const near = (t: Tile) => {
-        const [i, j] = t.key.split("_").map(Number);
-        return Math.hypot((i + 0.5) * tileSize - x, (j + 0.5) * tileSize - z);
-      };
-      waiting.sort((a, b) => near(b[0]) - near(a[0]));
+      waiting.sort((a, b) => distance(b[0]) - distance(a[0]));
       settle(waiting.pop()!);
-    }
-    if (!known || (last && Math.hypot(x - last[0], z - last[1]) < 40)) return;
-    last = [x, z];
-    const gap = (i: number, j: number) =>
-      Math.hypot(
-        Math.max(0, i * tileSize - x, x - (i + 1) * tileSize),
-        Math.max(0, j * tileSize - z, z - (j + 1) * tileSize),
-      );
-    const r = Math.ceil((reach.load * scale) / tileSize) + 1,
-      ci = Math.floor(x / tileSize),
-      cj = Math.floor(z / tileSize);
-    for (let i = ci - r; i <= ci + r; i++)
-      for (let j = cj - r; j <= cj + r; j++) {
-        const key = i + "_" + j;
-        if (known.has(key) && !tiles.has(key) && gap(i, j) < reach.load * scale)
-          void load(key);
-      }
-    for (const tile of [...tiles.values()]) {
-      const [i, j] = tile.key.split("_").map(Number);
-      if (gap(i, j) > reach.drop * scale) drop(tile);
     }
   }
   // The map can look across town without creating distant meshes, trees,

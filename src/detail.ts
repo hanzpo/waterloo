@@ -2,6 +2,7 @@ import type { Sight } from "./occlusion.ts";
 import type { ShadowSource } from "./silhouette.ts";
 import type { SceneMesh } from "./types.ts";
 import type { World } from "./world.ts";
+import { treeRange } from "./tree-views.ts";
 import { cullInstances } from "./instance-culling.ts";
 import * as T from "three";
 const meshes = new WeakMap<T.BufferGeometry, Promise<T.BufferGeometry>>();
@@ -511,7 +512,7 @@ export function distanceBatches(
   // submit the unfiltered instance count on their first frame.
   batch.visible = false;
   function select(pos: T.Vector3, mobile?: boolean) {
-    const range: number = tree ? (mobile ? 105 : 153) : batch.userData.range;
+    const range: number = tree ? treeRange(!!mobile) : batch.userData.range;
     const near = lo.distanceToPoint(pos) < range;
     batch.visible = near;
     if (!near) return;

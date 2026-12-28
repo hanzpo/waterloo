@@ -80,5 +80,7 @@ export function crowdLevel(seconds: number) {
   const time = torontoTime(seconds);
   const base = baseline(time),
     rush = surge(time);
-  return { base, surge: rush, level: base + (1 - base) * rush };
+  const hour = time.minutes / 60;
+  const activity = step(6, 9, hour) * (1 - step(21, 24, hour));
+  return { base, surge: rush, level: base + (1 - base) * rush, activity };
 }

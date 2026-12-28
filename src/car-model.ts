@@ -1,6 +1,7 @@
 import type { CarModel, SceneMesh } from "./types.ts";
 import * as T from "three";
 import { maxSteer, seatLayout, steeringRotation } from "./car-layout.ts";
+import { fadeVehicle } from "./scenery-fade.ts";
 import { mountDoor } from "./car-door.ts";
 import { crushable } from "./car-crush.ts";
 import { wear } from "./car-damage.ts";
@@ -118,6 +119,7 @@ export interface Options {
 export function createCar(
   model: CarModel,
   { length, paint, style }: { length: number; paint: number; style?: Style },
+  operator?: (cabin: T.Object3D, layout: string) => (steer: number) => void,
 ) {
   const root = new T.Group();
   const { center, size } = dimensions(model.scene)!;
@@ -171,6 +173,7 @@ export function createCar(
       const key = isPane ? "cabin glass" : original;
       if (!materials.has(key)) {
         const mat = carFinish(original, paint);
+        fadeVehicle(mat);
         if (isPane) {
           mat.transparent = true;
           mat.opacity = 0.38;
@@ -220,6 +223,8 @@ export function createCar(
   const door = interior ? mountDoor(near.hull, cabin) : null;
   const far = model.scenes?.[1] && assembly(model.scenes[1]);
   root.add(cabin);
+  const drive = interior && operator?.(cabin, layout);
+  const pane = drive && materials.get("cabin glass");
   if (far) far.hull.visible = false;
   const shells = [
     crushable(root, [near.hull, cabin], layout),
@@ -286,6 +291,7 @@ export function createCar(
     root.quaternion.setFromRotationMatrix(orientation);
     steer = T.MathUtils.clamp(steer, -maxSteer, maxSteer);
     steering = steeringRotation(steer);
+    if (cabin.visible) drive?.(steer);
     if (handwheel) handwheel.quaternion.setFromAxisAngle(axis!, steering);
     const curve = Math.tan(steer) / wheelbase;
     const distance = travel - last;
@@ -341,8 +347,11 @@ export function createCar(
       wheel.near = near.wheels.find((other) => other.code === wheel.code);
   function detail(distance: number, mobile = false) {
     if (!far) return;
-    far.hull.visible =
-      distance > (mobile ? 11 : 23) + (far.hull.visible ? -1.25 : 1.25);
+    const reach = drive ? (mobile ? 18 : 30) : mobile ? 11 : 23;
+    far.hull.visible = distance > reach + (far.hull.visible ? -1.25 : 1.25);
+    if (pane)
+      pane.opacity =
+        0.3 + 0.7 * T.MathUtils.smoothstep(distance, reach - 8, reach - 1.25);
     near.hull.visible = cabin.visible = !far.hull.visible;
     reshape();
   }

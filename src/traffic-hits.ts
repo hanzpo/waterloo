@@ -1,6 +1,8 @@
 import type { Spot } from "./types.ts";
 import type { Player } from "./motion.ts";
 
+type Person = Pick<Player, "x" | "y" | "z" | "vx" | "vz" | "react" | "stumble">;
+
 interface Body {
   width: number;
   length: number;
@@ -11,13 +13,19 @@ interface Body {
 export interface HitOptions {
   hit: (from: { x: number; z: number }, speed: number, side: number) => void;
   alarm: (x: number, z: number) => void;
+  impact: (at: { x: number; z: number }, speed: number) => void;
 }
 
 // A moving vehicle that runs into someone with its front. The same person is
 // not hit again for a moment.
-export function roadHits({ hit, alarm }: HitOptions) {
-  const struck = new WeakMap<Player, number>();
-  return (car: Body, pose: Spot, target: Player, local: boolean) => {
+export function roadHits({ hit, alarm, impact }: HitOptions) {
+  const struck = new WeakMap<Person, number>();
+  return (
+    car: Body,
+    pose: Spot,
+    target: Person,
+    who: "self" | "walker" | "peer",
+  ) => {
     const s = Math.sin(pose.angle),
       c = Math.cos(pose.angle);
     const dx = target.x - pose.x,
@@ -40,9 +48,13 @@ export function roadHits({ hit, alarm }: HitOptions) {
     struck.set(target, now);
     const side = Math.sign(across) || 1;
     const from = { x: pose.x, z: pose.z };
-    if (local) hit?.(from, closing, side);
-    else if (closing > 4.5) target.react?.(side, 100, from, closing);
-    else target.stumble?.(side, from, 2 + closing * 0.4, false);
+    if (who === "self") hit?.(from, closing, side);
+    else {
+      impact?.(target, closing);
+      if (who === "peer") return;
+      if (closing > 4.5) target.react?.(side, 100, from, closing);
+      else target.stumble?.(side, from, 2 + closing * 0.4, false);
+    }
     alarm?.(target.x, target.z);
   };
 }

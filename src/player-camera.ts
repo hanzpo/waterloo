@@ -6,7 +6,7 @@ import { topSpeed } from "./driving.ts";
 import { game, p } from "./game.ts";
 import { $ } from "./page.ts";
 import { dragging } from "./pointer-look.ts";
-import { clamp } from "./scalar.ts";
+import { clamp, ease } from "./scalar.ts";
 import { transitView } from "./transit-view.ts";
 import { isIndoors, planLocation } from "./whereabouts.ts";
 
@@ -37,7 +37,10 @@ export const jolt = (amount: number) => (shake = Math.min(1, shake + amount));
 export function turnView(dx: number, dy: number, now: number) {
   if (rideView.orbit(dx, dy, now)) return;
   look.yaw += dx;
-  look.pitch = clamp(look.pitch + dy, -0.58, 0.98);
+  look.pitch =
+    p.ion || p.bus
+      ? clamp(look.pitch + dy, -0.58, 0.98)
+      : clamp(look.pitch + dy, -PI / 2, PI / 2);
   lastTurn = now;
 }
 export function zoomView(amount: number) {
@@ -57,7 +60,9 @@ export function changeRideView() {
 // Turns the view with the vehicle, into the seat or with the elevator,
 // unless the player is looking around.
 function steer(dt: number, now: number, driving: boolean, pace: number) {
-  if ((p.board || driving) && now - lastTurn > 1250 && !dragging()) {
+  // Keep a parked driver's chosen view until the car moves again.
+  const followCar = driving && (lastTurn === -Infinity || p.speed > 0.15);
+  if ((p.board || followCar) && now - lastTurn > 1250 && !dragging()) {
     // In a slide the view turns towards where the car goes.
     const { velocity: ahead = 0, slide = 0 } = p.car ?? {};
     const lead = driving && ahead > 4 ? 0.55 * Math.atan2(slide, ahead) : 0;
@@ -143,39 +148,41 @@ function follow(dt: number, now: number) {
   const d = clearDistance(wanted, fx, fz, driving);
   distance = Math.min(d, damp(distance, d, driving ? 3.2 : 7, dt));
   const r = trip ? distance * (1 - trip.inside) : distance;
-  const ty =
-    rideY -
+  const tilt = Math.sin(pitch),
+    rise = tilt * r,
+    reach = cp * r;
+  const focus =
+    rideY +
+    1.23 -
     (p.seated?.target ? p.seatBlend * 0.441 : 0) +
-    (driving
-      ? 1.23
-      : 1.23 +
-        p.ride * 0.15 -
-        (p.crouch ?? 0) * 0.42 +
-        Math.max(-pitch, 0) * r);
-  avatar.visible = r > 0.69;
-  const rise = Math.sin(pitch) * r,
-    x = fx + sin * cp * r,
-    z = fz + cos * cp * r;
-  camera.position.set(
-    x,
-    Math.max(
-      groundY(x, z, p.y) + 0.35,
-      ty +
-        (driving ? Math.max(1.29 + Math.max(0, 5.94 - r) * 1.045, rise) : rise),
-    ),
-    z,
-  );
+    (driving ? 0 : p.ride * 0.15 - (p.crouch ?? 0) * 0.42);
+  // Raise the eye and its aim together to clear the roof or the ground.
+  const clearance = driving ? 1.29 : 0.45 * Math.min(0, tilt) ** 2;
+  const sight = focus + Math.max(rise, clearance);
+  const aim = sight - rise;
+  const x = fx + sin * reach,
+    z = fz + cos * reach;
+  // When a wall shortens the chase view, lift over the car. Ease out of
+  // this correction as the driver pans up through the horizon.
+  const chase = driving
+    ? focus + clearance + Math.max(0, 5.94 - r) * 1.045 * ease(pitch / (PI / 4))
+    : sight;
+  camera.position.set(x, Math.max(groundY(x, z, p.y) + 0.35, sight, chase), z);
   const tooClose = limitCamera(camera.position, p, {
     plan,
-    sight: ty + rise,
+    sight,
     lift: !!trip,
   });
-  if (tooClose) avatar.visible = false;
+  avatar.visible =
+    !tooClose && r > 0.69 && (reach > 0.69 || camera.position.y > focus + 0.95);
   if (trip) camera.position.y = p.y + 1.42 + 0.132 * trip.inside;
   if (trip && trip.inside > 0.01) {
     const g = trip.inside;
-    camera.lookAt(p.x - g * sin, ty + 0.623 * g, p.z - g * cos);
-  } else camera.lookAt(fx, ty, fz);
+    camera.lookAt(p.x - g * sin, aim + 0.623 * g, p.z - g * cos);
+  } else if (cp < 0.000001) {
+    // At a pole lookAt has no horizontal direction from which to recover yaw.
+    camera.rotation.set(-pitch, yaw, 0, "YXZ");
+  } else camera.lookAt(fx, aim, fz);
   shake *= Math.exp(-5.5 * dt);
   if ((driving || p.bus) && shake > 0.01) rattle(now);
   if (p.ion) avatar.visible = world.track.camera(p, camera, yaw, pitch);

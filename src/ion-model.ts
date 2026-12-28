@@ -1,3 +1,4 @@
+import { fadeAtRange } from "./scenery-fade.ts";
 import type { SceneMesh } from "./types.ts";
 import {
   BufferAttribute,
@@ -282,10 +283,12 @@ export function ionModel(scene: Pick<SceneMesh, "getObjectByName">) {
     cars,
   );
   group.add(gangways);
+  fadeAtRange(gangways.material, 130, 164);
   const bounds = new Sphere(new Vector3(), 17);
   gangways.boundingSphere = bounds;
   const batches = Array.from(sets.values(), ({ name, part, items }) => {
     const mat = part.material;
+    fadeAtRange(mat, 130, 164);
     if (mat.transparent) {
       mat.depthWrite = false;
       mat.side = DoubleSide;

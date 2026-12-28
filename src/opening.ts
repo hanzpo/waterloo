@@ -21,7 +21,7 @@ import {
   surface,
 } from "./surface.ts";
 import { focus } from "./visibility.ts";
-import { compileAll, lookAside, primeShadows, warmSpawn } from "./warm-up.ts";
+import { compileAll, primeShadows, warmSpawn } from "./warm-up.ts";
 
 interface Options {
   profile: Profile;
@@ -31,11 +31,6 @@ interface Options {
 }
 
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
-// Behind the loading screen, draw 16 sides of the orbit and 8 views from the
-// spawn point.
-const sides = 16,
-  turns = 24;
-
 // The player first sees the loading screen, then the home page over the
 // campus, then the creator, and then plays.
 export function startOpening({ profile, gate, talk, redrawFar }: Options) {
@@ -45,20 +40,19 @@ export function startOpening({ profile, gate, talk, redrawFar }: Options) {
     { near } = camera,
     began = performance.now();
   let loading = true,
-    compiled = false,
-    turn = 0,
-    missed = 0;
+    ground = false,
+    spawnReady = false;
+  gate.warming = true;
 
   function reveal() {
     if (!loading) return;
     loading = false;
+    gate.warming = false;
     $("loading").style.opacity = "0";
     setTimeout(() => $("loading").remove(), 400);
   }
   void compileAll().then(() => {
-    primeShadows(redrawFar);
-    compiled = true;
-    turn = missed = 0;
+    if (game.screen) primeShadows(redrawFar);
   });
 
   async function play(name: string, look: Look) {
@@ -117,22 +111,12 @@ export function startOpening({ profile, gate, talk, redrawFar }: Options) {
     if (renderer.domElement.width !== Math.floor(innerWidth * scale))
       renderer.setDrawingBufferSize(innerWidth, innerHeight, scale);
   }
-  // Ends the loading screen when a full turn found no shader to wait for.
-  function countTurn() {
-    missed += gate.held;
-    if (++turn % turns) return;
-    if (performance.now() - began > 15000 || (compiled && !missed)) reveal();
-    missed = 0;
-  }
   game.screen = (dt) => {
     fitSurface();
-    const side = turn % turns,
-      ground = loading && side >= sides;
     if (ground) {
-      lookAside(turn);
       beginSigns();
     } else {
-      orbit(dt, camera, loading ? (side * Math.PI) / 8 : 0);
+      orbit(dt, camera);
       camera.near = 30;
       camera.updateProjectionMatrix();
     }
@@ -143,7 +127,14 @@ export function startOpening({ profile, gate, talk, redrawFar }: Options) {
     beginUploads();
     game.draw(game.scene);
     finishUploads(ground);
-    if (loading) countTurn();
+    // Only the two views the player sees first need to be ready here.
+    // The character studio warms the remaining spawn angles.
+    if (loading) {
+      if (ground) spawnReady = !gate.held;
+      else if ((spawnReady && !gate.held) || performance.now() - began > 4000)
+        reveal();
+      ground = loading && !ground;
+    }
     camera.near = near;
     camera.updateProjectionMatrix();
     camera.position.copy(eye);

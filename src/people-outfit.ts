@@ -46,7 +46,7 @@ export function walkerOutfit(
     seen = true,
   ) => {
     const lane = path();
-    const visible = range < 83 && (seen || !p.object);
+    const visible = range < 83 && (seen || (!p.object && range < 20));
     elapsed += dt;
     if (!visible) {
       if (p.object) p.object.visible = false;
@@ -89,9 +89,12 @@ export function walkerOutfit(
     }
     o.position.set(p.x, p.y, p.z);
     o.rotation.y = p.angle;
-    outfit.hold(!animateNow && !dressed && !p.inLine && !handset?.visible);
+    const shared =
+      p.inLine ||
+      (batch && range >= (outfit.phone ? 12 : 20) && !p.down && !p.action);
+    outfit.hold(!animateNow && !dressed && !shared && !handset?.visible);
     const batched =
-      p.inLine &&
+      shared &&
       batch.add(
         p,
         outfit,

@@ -101,6 +101,27 @@
       <button id="use" aria-label="Wave"></button>
       <button id="brake" hidden>Brake</button>
       <output id="speed" hidden></output>
+      <div id="car-radio" hidden role="group" aria-label="Car radio">
+        <button id="radio-power" aria-label="Radio power" aria-keyshortcuts="0">
+          <svg viewBox="0 0 24 24"><path d="M12 3v9M7 5.7a8.5 8.5 0 1 0 10 0" /></svg>
+          <kbd>0</kbd>
+        </button>
+        <div aria-live="polite" aria-atomic="true">
+          <div><strong id="radio-station"></strong><span id="radio-genre"></span></div>
+          <span id="radio-song"></span>
+          <button id="radio-sound" aria-label="Turn game sound on" aria-keyshortcuts="V">
+            Enable sound <kbd>V</kbd>
+          </button>
+        </div>
+        <button id="radio-prev" aria-label="Previous station" aria-keyshortcuts="[">
+          <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>
+          <kbd>[</kbd>
+        </button>
+        <button id="radio-next" aria-label="Next station" aria-keyshortcuts="]">
+          <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
+          <kbd>]</kbd>
+        </button>
+      </div>
       <div id="toast" role="status"></div>
       <div id="chat" class="quiet">
         <ol aria-live="polite"></ol>

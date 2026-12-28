@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 export function revisions(root: string) {
   const files = readdirSync(root, { recursive: true })
     .filter((file) =>
-      /\.(?:glb|webp|volume|distant|json)$/.test(file as string),
+      /\.(?:glb|webp|volume|distant|json|wav|mp3)$/.test(file as string),
     )
     .filter((file) => !(file as string).startsWith(join("city", "t")))
     .sort();

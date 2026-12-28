@@ -92,15 +92,7 @@ const sites: Record<string, LotRow<Draw>[]> = {
 
 let material: T.MeshStandardMaterial;
 
-export function kingWeber(
-  key: string,
-  data: CityTile,
-  group: T.Object3D,
-  edges: Edge[],
-  details: Detail[],
-  road: GroundSheet,
-) {
-  if (!sites[key]) return data;
+export function weberMesh(group: T.Object3D, edges: Edge[]) {
   if (!material) {
     const map = texture("art/KingWeber");
     map.flipY = false;
@@ -110,7 +102,19 @@ export function kingWeber(
       roughness: 0.73,
     });
   }
-  const batch = () => frontageMesh(group, edges, { images, material });
+  return frontageMesh(group, edges, { images, material });
+}
+
+export function kingWeber(
+  key: string,
+  data: CityTile,
+  group: T.Object3D,
+  edges: Edge[],
+  details: Detail[],
+  road: GroundSheet,
+) {
+  if (!sites[key]) return data;
+  const batch = () => weberMesh(group, edges);
   const main = batch() as WeberMesh,
     detail = batch();
   main.lot = (ring: number[][]) => {
