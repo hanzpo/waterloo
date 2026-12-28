@@ -4,9 +4,12 @@ import type { Player, Struck, WallEdge } from "./motion.ts";
 import type { World } from "./world.ts";
 import type { Graph } from "./road-route.ts";
 import type { HitOptions } from "./traffic-hits.ts";
+import { accessDistance } from "./driving.ts";
+import type { actorLibrary } from "./actor-library.ts";
+import { trafficDriver } from "./traffic-driver.ts";
 import { createCar } from "./car-model.ts";
 import { torontoTime } from "./class-change.ts";
-import { level as graphics } from "./graphics.ts";
+import { vehicleRange as show } from "./scenery-fade.ts";
 import { groundY } from "./ground-height.ts";
 import { delta } from "./motion.ts";
 import { graphAt, lane } from "./road-route.ts";
@@ -56,11 +59,11 @@ export interface TownCar {
   t: number;
   from: number;
   to: number;
-  edge: number;
+  road: number;
   end: boolean;
   claim: number[];
   range: number;
-  wall: WallEdge | null;
+  edge: WallEdge | null;
   graph: Graph | null;
   still: number;
   blocker: TownCar | null;
@@ -92,6 +95,7 @@ export function townTraffic(
     mobile,
     hit,
     alarm,
+    impact,
     others,
   }: HitOptions & {
     mobile: boolean;
@@ -100,12 +104,11 @@ export function townTraffic(
 ) {
   const cars: TownCar[] = [],
     most = mobile ? 6 : 14,
-    show = mobile ? (graphics === "low" ? 75 : 95) : 150,
     claims = new Map<
       number,
       { car: TownCar; at: number; x: number; z: number }
     >(),
-    touch = roadHits({ hit, alarm });
+    touch = roadHits({ hit, alarm, impact });
   let graph: Graph | null = null,
     centre = { x: Infinity, z: Infinity },
     loading = false,
@@ -117,12 +120,13 @@ export function townTraffic(
     struck: (_car: TownCar): Car | null | undefined => null,
   };
 
-  function models(list: GLTF[]) {
+  function models(list: GLTF[], cast: ReturnType<typeof actorLibrary>) {
     fill((big, length, paint) => {
       const model = list[big ? 2 : 1];
       return createCar(
-        { scene: model.scene, scenes: [model.scene, model.scenes?.[1]] },
+        model,
         { length, paint },
+        trafficDriver(cast, cars.length + 7),
       );
     });
   }
@@ -161,11 +165,11 @@ export function townTraffic(
         t: 0,
         from: -1,
         to: -1,
-        edge: -1,
+        road: -1,
         end: false,
         claim: [],
         range: Infinity,
-        wall: null,
+        edge: null,
         graph: null,
         still: 0,
         blocker: null,
@@ -241,7 +245,7 @@ export function townTraffic(
     const d1x = xs[v] - xs[u],
       d1z = zs[v] - zs[u],
       l1 = Math.hypot(d1x, d1z) || 1,
-      o1 = lane(g.edges[car.edge].cls);
+      o1 = lane(g.edges[car.road].cls);
     const ax = xs[v] - (d1z / l1) * o1,
       az = zs[v] + (d1x / l1) * o1;
     if (!options.length) {
@@ -294,7 +298,7 @@ export function townTraffic(
     }
     car.from = v;
     car.to = w;
-    car.edge = e;
+    car.road = e;
   }
 
   const ahead = (car: TownCar) => {
@@ -337,7 +341,7 @@ export function townTraffic(
       const dx = mx - p.x,
         dz = mz - p.z,
         facing = (dx * view.x + dz * view.z) / d;
-      if (facing > 0.35 && d < show + 15) continue;
+      if (facing > 0 && d < show + 15) continue;
       if (cars.some((c) => c.on && Math.hypot(c.x - mx, c.z - mz) < 20))
         continue;
       const l = Math.hypot(g.xs[v] - g.xs[u], g.zs[v] - g.zs[u]) || 1,
@@ -349,7 +353,7 @@ export function townTraffic(
       ];
       car.from = u;
       car.to = v;
-      car.edge = e;
+      car.road = e;
       car.end = false;
       car.graph = g;
       car.i = 0;
@@ -534,15 +538,15 @@ export function townTraffic(
   }
 
   function unwall(car: TownCar) {
-    if (car.wall) world.walls.remove(car.wall);
-    car.wall = null;
+    if (car.edge) world.walls.remove(car.edge);
+    car.edge = null;
   }
   function wall(car: TownCar) {
     const r = car.width / 2,
       end = car.length / 2 - r,
       s = Math.sin(car.angle),
       c = Math.cos(car.angle);
-    const edge = (car.wall = world.walls
+    const edge = (car.edge = world.walls
       .between(car.y - 0.38, car.y + car.height)
       .add(
         [car.x - s * end, car.z - c * end],
@@ -589,12 +593,12 @@ export function townTraffic(
       car.range = d;
       const dx = car.x - p.x,
         dz = car.z - p.z,
-        behind = (dx * view.x + dz * view.z) / (d || 1) < 0.2;
+        behind = dx * view.x + dz * view.z < -16;
       if (
         d > far ||
         (d > 160 && behind) ||
-        (car.end && car.v < 0.1 && (behind || d > 120)) ||
-        (car.still > 15 && (behind || d > 80)) ||
+        (car.end && car.v < 0.1 && (behind || d > show)) ||
+        (car.still > 15 && (behind || d > show)) ||
         (count > wanted && d > 120 && behind)
       ) {
         retire(car);
@@ -619,21 +623,20 @@ export function townTraffic(
       wall(car);
       if (car.v > 1.3) {
         const pose = { x: car.x, z: car.z, angle: car.angle };
-        if (!p.car && !p.down) touch(car, pose, p, true);
+        if (!p.car && !p.down) touch(car, pose, p, "self");
         for (const n of pedestrians)
           if (!n.down && Math.hypot(n.x - car.x, n.z - car.z) < 8)
-            touch(car, pose, n, false);
+            touch(car, pose, n, "walker");
       }
     }
   }
 
-  // A stopped car near the player that they can take.
-  function stopped(p: Player) {
+  function beside(p: Player) {
     let best: TownCar | null = null,
-      distance = 3.2;
+      distance = Infinity;
     for (const car of cars) {
-      if (!car.on || car.v > 1.5) continue;
-      const d = Math.hypot(car.x - p.x, car.z - p.z) - car.length / 2;
+      if (!car.on || !car.mesh.root.visible) continue;
+      const d = accessDistance(p, car, world.walls, car.v);
       if (d < distance) {
         best = car;
         distance = d;
@@ -646,7 +649,7 @@ export function townTraffic(
     models,
     fill,
     retire,
-    stopped,
+    beside,
     events,
     *obstacles() {
       for (const car of cars) if (car.on) yield car;

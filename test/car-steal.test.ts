@@ -76,8 +76,7 @@ test("A player on foot can take the car another player is sitting in", async () 
       continue;
     }
     car.velocity = 5;
-    assert.equal(fleet.held(thief), undefined, "not while it is moving");
-    car.velocity = 0;
+    assert.equal(fleet.held(thief), car, "within reach while moving");
     assert.ok(fleet.snatch(thief, car));
     assert.equal(car.driver, thief);
     assert.equal(thief.car, car);

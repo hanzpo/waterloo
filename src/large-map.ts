@@ -7,6 +7,7 @@ import type { LineBus } from "./road-types.ts";
 import type { Destination } from "./types.ts";
 import { showMarks, showShops } from "./atlas-labels.ts";
 import { atlasList } from "./atlas-list.ts";
+import { loadRoads } from "./atlas-roads.ts";
 import { atlasTiles } from "./atlas-tiles.ts";
 import { busDestinations, frameBusRoute } from "./bus-map.ts";
 import { cityExtent } from "./city-extent.ts";
@@ -30,6 +31,7 @@ export interface MapPlace extends Omit<Partial<Destination>, "stop" | "y"> {
 
 export interface Atlas {
   view: MapView;
+  controls: Box[];
   drawTiles: ReturnType<typeof atlasTiles>;
   route: BusRoute | undefined;
   ratio: number;
@@ -151,6 +153,7 @@ export function openAtlas(
   const ctx = sheet.getContext("2d")!;
   const list = atlasList($("#list"), field, (p) => choose(p, { centre: true }));
   const labels: Atlas["labels"] = [];
+  const controls: Box[] = [];
   let mode: Mode = { kind: "places" },
     selected: MapPlace | undefined,
     view!: MapView,
@@ -162,12 +165,14 @@ export function openAtlas(
       frame = requestAnimationFrame(paint);
   };
   const drawTiles = atlasTiles(city, refresh);
+  loadRoads(refresh);
   function paint() {
     frame = 0;
     if (!panel.open || !sheet.isConnected) return;
     labels.length = 0;
     draw(ctx, {
       view,
+      controls,
       drawTiles,
       route: routeOf(),
       ratio: sheet.width / view.width,
@@ -296,11 +301,17 @@ export function openAtlas(
   }
 
   function size() {
-    const { width: w, height: h } = sheet.getBoundingClientRect(),
+    const { width: w, height: h, x, y } = sheet.getBoundingClientRect(),
       dpi = clamp(devicePixelRatio, 1, 2),
       old = view;
     sheet.width = Math.round(w * dpi);
     sheet.height = Math.round(h * dpi);
+    controls.length = 0;
+    for (const element of [$(".map-sheet nav"), $(".map-zoom")]) {
+      const { left, top, right, bottom } = element.getBoundingClientRect();
+      controls.push([left - x, top - y, right - x, bottom - y]);
+    }
+    if (bar.offsetHeight) controls.push([w / 2 - 46, h - 37, w / 2 + 46, h]);
     view = mapView(w, h);
     mapGestures(sheet, view, moved, tap);
     if (old) {
@@ -358,12 +369,12 @@ export function openAtlas(
   });
   const observer = new ResizeObserver(size);
   observer.observe(sheet);
-  panel.addEventListener(
-    "close",
-    () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-    },
-    { once: true },
-  );
+  function closeMap() {
+    // The shared dialog can reopen before the previous menu's close event.
+    if (panel.open && sheet.isConnected) return;
+    panel.removeEventListener("close", closeMap);
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+  }
+  panel.addEventListener("close", closeMap);
 }

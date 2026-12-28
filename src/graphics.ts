@@ -184,6 +184,8 @@ export const level = browser ? nextLevel() : "high";
 export const smallShadows =
   level === "low" ? { span: 20, resolution: 640 } : null;
 export const viewDistance = level === "low" ? 260 : 420;
+// Allow for the camera boom and a fast car between visibility checks.
+export const sceneryRange = viewDistance + 24;
 
 // Watches the frames of a game in progress for a device that the test
 // rated too high. Two slow spells in a row count. Fewer pixels help only

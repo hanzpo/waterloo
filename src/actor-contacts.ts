@@ -148,6 +148,17 @@ export function actorContacts(
       bone.quaternion.slerp(rotation, amount);
   }
 
+  // Drive the arms opposite the knees, with a loose grip on both sides.
+  function sprint(phase: number, weight: number) {
+    const swing = Math.cos(2 * Math.PI * (phase + 0.12)) * weight;
+    for (const arm of limbs) {
+      const pull = swing * arm.side;
+      rotate(arm.arm, 0.24 * pull, 0, 0);
+      rotate(arm.elbow, 0.32 * Math.max(0, pull), 0, 0);
+      closeHand(arm, 0.46 * weight);
+    }
+  }
+
   function orientHand(limb: ReturnType<typeof contactLimb>, weight: number) {
     // The local +Y axis points to the knuckles. +Z points to the index finger.
     y.normalize();
@@ -580,5 +591,5 @@ export function actorContacts(
     }
   }
 
-  return { sit, tap, serve, hold, ride, saw, bars };
+  return { sit, tap, serve, hold, ride, saw, bars, sprint };
 }

@@ -1,3 +1,4 @@
+import { fadeVehicle } from "./scenery-fade.ts";
 import type { SceneMesh } from "./types.ts";
 import type {
   MeshStandardMaterial,
@@ -84,6 +85,7 @@ function displayMaterial(
         }`,
       );
   };
+  fadeVehicle(material);
   material.addEventListener("dispose", () => lights?.dispose());
   return material;
 }
@@ -94,6 +96,8 @@ export function busDisplay(
   far: SceneMesh,
 ) {
   const stock = body.material;
+  fadeVehicle(stock);
+  fadeVehicle(far.material);
   let fleet = fleets.get(stock);
   if (!fleet) fleets.set(stock, (fleet = { buses: 0, routes: new Map() }));
   fleet.buses++;

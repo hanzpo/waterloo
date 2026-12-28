@@ -22,6 +22,9 @@ const controlList = {
     ["A D", "Steer"],
     ["Space", "Brake"],
     ["E", "Horn"],
+    ["[ ]", "Change station"],
+    ["0", "Radio on or off"],
+    ["V", "Game sound"],
     ["F", "Get out"],
   ],
   jet: [

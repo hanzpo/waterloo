@@ -6,7 +6,6 @@ const walkable = new Set([
   "path",
   "cycleway",
   "steps",
-  "service",
 ]);
 
 function inside(x: number, z: number, p: number[][]) {
@@ -84,16 +83,23 @@ export function footwayGraph(
   };
   for (const [kind, line] of paths) {
     if (!walkable.has(kind)) continue;
-    const toll = kind === "service" ? 1.4 : 1;
     for (let i = 1; i < line.length; i++) {
       const [ax, az] = line[i - 1],
         [bx, bz] = line[i];
       const d = Math.hypot(bx - ax, bz - az);
       if (d < 1e-3 || !open(ax, az, bx, bz)) continue;
-      join(node(ax, az), node(bx, bz), d * toll);
+      join(node(ax, az), node(bx, bz), d);
     }
   }
-  // Close the small survey gaps where a walk stops short of another one.
+  // Close small survey gaps, without joining two crossings along a road.
+  const onRoad = new Set<number>();
+  for (const [kind, line] of paths) {
+    if (walkable.has(kind)) continue;
+    for (const [x, z] of line) {
+      const i = index.get(x + "," + z);
+      if (i !== undefined) onRoad.add(i);
+    }
+  }
   const cells = new Map<string, number[]>(),
     cell = (x: number, z: number) =>
       Math.floor(x / 4) + "," + Math.floor(z / 4);
@@ -111,7 +117,8 @@ export function footwayGraph(
     for (let a = cx - 1; a <= cx + 1; a++)
       for (let b = cz - 1; b <= cz + 1; b++)
         for (const j of cells.get(a + "," + b) ?? []) {
-          if (j === i || links[i][0] === j) continue;
+          if (j === i || links[i][0] === j || (onRoad.has(i) && onRoad.has(j)))
+            continue;
           const d = Math.hypot(xs[j] - xs[i], zs[j] - zs[i]);
           if (d < gap) {
             gap = d;

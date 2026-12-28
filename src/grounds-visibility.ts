@@ -1,5 +1,5 @@
 import type { SceneMesh } from "./types.ts";
-import { level } from "./graphics.ts";
+import { level, sceneryRange } from "./graphics.ts";
 import { grtFlags } from "./grt-flags.ts";
 import { fixedBounds } from "./static-bounds.ts";
 import * as T from "three";
@@ -12,28 +12,28 @@ export function distanceFilter(
   // while omitting small trim, furniture and sign text as they recede into fog.
   const cells = group.children.filter((o) => (o as SceneMesh).isMesh);
   group.updateMatrixWorld(true);
-  for (const mesh of cells) fixedBounds(mesh);
   // This runs over thousands of cells, so keep their bounds packed.
   const bounds = new Float32Array(cells.length * 6),
     ranges = [new Float32Array(cells.length), new Float32Array(cells.length)];
   cells.forEach((mesh, i) => {
-    let box: { min: T.Vector3; max: T.Vector3 }, near: number, far: number;
+    const box = fixedBounds(mesh);
+    const type = (mesh as T.Mesh).geometry.type;
+    let near: number, far: number;
     if ((mesh as T.InstancedMesh).isInstancedMesh) {
-      if (!(mesh as T.InstancedMesh).boundingBox)
-        (mesh as T.InstancedMesh).computeBoundingBox();
-      box = (mesh as T.InstancedMesh).boundingBox!;
-      const post = (mesh as T.Mesh).geometry.type === "CylinderGeometry";
-      near = post ? 96 : 121;
-      far = post ? 96 : 173;
-    } else if ((mesh as T.Mesh).geometry.type === "PlaneGeometry") {
-      box = { min: mesh.position, max: mesh.position };
+      near = type === "CylinderGeometry" ? 96 : 121;
+      far = type === "CylinderGeometry" ? 96 : 173;
+    } else if (type === "PlaneGeometry") {
       near = far = 95;
     } else {
-      box = (mesh as T.Mesh).geometry.boundingBox!;
       near = 245;
       far = 340;
     }
     if (level === "low") near *= 0.65;
+    if (
+      !(mesh as T.InstancedMesh).isInstancedMesh &&
+      Math.max(box.max.x - box.min.x, box.max.z - box.min.z) >= 24
+    )
+      near = far = sceneryRange;
     box.min.toArray(bounds, i * 6);
     box.max.toArray(bounds, i * 6 + 3);
     ranges[0][i] = far * far;

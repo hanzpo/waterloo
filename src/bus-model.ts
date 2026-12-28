@@ -12,8 +12,7 @@ import {
 } from "three";
 import { maxSteer, seatLayout, steeringRotation } from "./car-layout.ts";
 import { appearance } from "./appearance.ts";
-import { Player } from "./motion.ts";
-import { studentPose } from "./pose.ts";
+import { seatedDriver } from "./traffic-driver.ts";
 import { busDisplay } from "./bus-display.ts";
 import { busCrush } from "./bus-crush.ts";
 
@@ -29,41 +28,6 @@ export const lfs = {
 const radius = 0.481;
 const cab = seatLayout("lfs");
 const axis = new Vector3(...cab.axis);
-
-function operator(
-  cast: ReturnType<typeof actorLibrary>,
-  index: number,
-  parent: Group,
-) {
-  const look = appearance(index ? 0 : 2, 2, 0);
-  const state = new Player();
-  state.seated = "driver";
-  state.carLayout = "lfs";
-  state.seatBlend = 1;
-  const pivot = new Group();
-  pivot.name = "Operator";
-  pivot.position.fromArray(cab.cushion);
-  parent.add(pivot);
-  let rig: ReturnType<ReturnType<typeof actorLibrary>["make"]>,
-    animate: (dt: number) => void,
-    previous: number;
-  return (steer: number) => {
-    if (!rig) {
-      if (!cast.available(look)) return;
-      rig = cast.make(look, false, "#273c59");
-      animate = studentPose(rig, state, () => 0);
-      rig.detail(100);
-    }
-    if (previous !== undefined && Math.abs(previous - steer) < 0.003) return;
-    // Contacts are solved relative to the cushion, before applying a moving
-    // vehicle's slope, heading or translation. Refresh only on steering input.
-    state.steer = (previous = steer) / maxSteer;
-    const body = rig.scene;
-    body.removeFromParent();
-    animate(1 / 30);
-    pivot.add(body);
-  };
-}
 
 export function createBus(
   scene: Group,
@@ -178,7 +142,9 @@ export function createBus(
   near.add(wheel);
   wheel.position.fromArray(cab.wheel);
   rigid("Handwheel", wheel, false);
-  const drive = cast && operator(cast, index, near);
+  const drive =
+    cast &&
+    seatedDriver(cast, near, "lfs", appearance(index ? 0 : 2, 2, 0), "#273c59");
   let lastOpen: number | undefined = 0,
     sweep = 0;
   const foreAngle = (i: number) => (i ? sweep : -sweep);

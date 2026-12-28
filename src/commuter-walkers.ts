@@ -1,4 +1,4 @@
-import type { Person, WalkerSlot } from "./types.ts";
+import type { LanePose, Person, WalkerSlot } from "./types.ts";
 import type { Player } from "./motion.ts";
 import type { CommuterPool } from "./commuter-pool.ts";
 import type { CommuterRoutes } from "./commuter-routes.ts";
@@ -53,13 +53,19 @@ function survey(route: number[][], player: Person) {
 
 // People who walk from one campus door to another.
 export function campusWalkers(
-  { start }: CommuterPool,
+  { start, active }: CommuterPool,
   { doors, between }: CommuterRoutes,
   openDoor: OpenDoor,
+  visibleStart: (point: LanePose) => boolean,
 ) {
   // Choose a door to door route that passes the player. Either come out
   // of the first door, or join part way along, out of the immediate view.
-  function spawn(slot: WalkerSlot, player: Person, rush: number) {
+  function spawn(
+    slot: WalkerSlot,
+    player: Person,
+    rush: number,
+    arriving = false,
+  ) {
     const near = doors.filter((d) => far(d.landing, player) < 240);
     if (near.length < 2) return false;
     for (let attempt = 0; attempt < 16; attempt++) {
@@ -78,7 +84,13 @@ export function campusWalkers(
       if (closest > 30) continue;
       const door = far(a.sill, player) < 70;
       let from = 0;
-      if (!door || rand() > 0.45) {
+      if (arriving) {
+        const nearby = marks.filter(
+          (m) => m.at > 2 && m.at < total - 6 && m.d > 8 && m.d < 48,
+        );
+        if (!nearby.length) continue;
+        from = pick(nearby).at;
+      } else if (!door || rand() > 0.45) {
         const choices: number[] = [];
         for (const m of marks)
           if (m.at < passing - 4 && m.d > 36 && m.d < 78)
@@ -87,15 +99,21 @@ export function campusWalkers(
         else if (!door) continue;
       }
       const n = slot.n;
-      start(
-        slot,
-        "walker",
-        journey(route, pace(n, rush), {
-          offset: -0.25 - rand() * 0.6,
-          from,
-          rest: from === 0,
-        }),
-      );
+      const lane = journey(route, pace(n, rush), {
+        offset: -0.25 - rand() * 0.6,
+        from,
+        rest: from === 0,
+      });
+      const point = lane.at();
+      if (from && !arriving && visibleStart(point)) continue;
+      if (
+        active.some(
+          (other) =>
+            (other.x - point.x) ** 2 + (other.z - point.z) ** 2 < 1.25 ** 2,
+        )
+      )
+        continue;
+      start(slot, "walker", lane);
       slot.exit = b.front;
       if (from === 0) openDoor({ ...a.front, y: n.y });
       return true;

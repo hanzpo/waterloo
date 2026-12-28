@@ -62,6 +62,7 @@ export function programGate(
     fresh = 0,
     calm = true,
     paused = false,
+    budget = 2,
     fence: WebGLSync | null = null,
     lastAdmit = 0,
     surfaceCount = 0,
@@ -179,7 +180,7 @@ export function programGate(
     const seen = drawnWith(program, geometry, object);
     const key = pipelineKey(surfaceId(surface), material);
     if (seen.has(key)) return false;
-    if (!calm || fresh >= 2) return true;
+    if (!calm || fresh >= budget) return true;
     fresh++;
     seen.add(key);
     return false;
@@ -208,7 +209,7 @@ export function programGate(
     const program = (properties.get(material) as Kept).currentProgram;
     if (!program) {
       if (parallel) return false;
-      if (!calm || fresh >= 2) return hold(camera);
+      if (!calm || fresh >= budget) return hold(camera);
       fresh++;
       return false;
     }
@@ -442,6 +443,10 @@ export function programGate(
     // first shaders are not stuck behind the whole campus.
     set paused(value: boolean) {
       paused = value;
+    },
+    // The hidden first frames can spend more time on new pipelines.
+    set warming(value: boolean) {
+      budget = value && parallel ? 12 : 2;
     },
     get held() {
       return held;

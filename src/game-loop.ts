@@ -1,25 +1,33 @@
 import type { Reader } from "./types.ts";
 import type { bounce } from "./bounce.ts";
 import type { startEngine } from "./engine.ts";
-import { mounting, riding } from "./activity.ts";
+import { inCabin, mounting, riding } from "./activity.ts";
 import { parkedBikes } from "./bike-model.ts";
 import { creekTime, PI } from "./build.ts";
+import { campusSound, type Surroundings } from "./campus-sound.ts";
 import { advanceSeat } from "./campus-seat.ts";
 import { driveNoise, driveSmoke } from "./crash-feel.ts";
 import { hitByVehicle, separate } from "./encounters.ts";
-import { atFence, guide, steerWork, updateFenceWork } from "./fence-work.ts";
+import {
+  atFence,
+  guide,
+  steerWork,
+  stopFence,
+  updateFenceWork,
+} from "./fence-work.ts";
 import { countFrame, reportStats } from "./frame-meter.ts";
 import { activity, boards, game, p } from "./game.ts";
 import { shoveNearest, tickGesture, touchNearest } from "./gestures.ts";
 import { pacer } from "./graphics.ts";
-import { drawHealth, drawHud, due } from "./hud.ts";
+import { drawHealth, drawHud, due, soon } from "./hud.ts";
 import { moveGig, tickGig } from "./gig-work.ts";
 import { advanceTap } from "./ion-fare.ts";
 import { fenceTick } from "./lot-fence.ts";
-import { damp, type Player } from "./motion.ts";
+import { damp, Player } from "./motion.ts";
 import { groundY } from "./ground-height.ts";
+import { music } from "./music.ts";
 import { brakeToLeave } from "./my-vehicle.ts";
-import { readPads } from "./pads.ts";
+import { readPads, releasePads } from "./pads.ts";
 import { panel } from "./panel.ts";
 import { phone } from "./phone.ts";
 import { heading, look, updateView } from "./player-camera.ts";
@@ -29,9 +37,10 @@ import { mobileGraphics } from "./render-budget.ts";
 import { trainCode } from "./ride-code.ts";
 import { beginSigns, beginUploads, finishUploads, resize } from "./surface.ts";
 import { notify } from "./toast.ts";
-import { tone } from "./tones.ts";
-import { respawn } from "./travel.ts";
+import { quietWorld, tone, worldOutput } from "./tones.ts";
+import { recoverySpot } from "./recovery.ts";
 import { focus, refreshVisibility } from "./visibility.ts";
+import { isIndoors } from "./whereabouts.ts";
 import { warmFrame } from "./warm-up.ts";
 import { showChauffeur, stepChauffeur } from "./chauffeur.ts";
 
@@ -48,7 +57,9 @@ const fixed = 1 / 90;
 let loop: Loop,
   last = 0,
   behind = 0,
-  lastStep = 0,
+  listen: ReturnType<typeof campusSound> | undefined,
+  surroundings: Surroundings = "outside",
+  nextRoom = 0,
   bikeStands: ReturnType<typeof parkedBikes> | undefined;
 
 // A slow game gets fewer pixels when the player stands still, or after ten
@@ -177,15 +188,26 @@ function readInput(menu: boolean) {
 function* onRoad() {
   yield* game.world.fleet.nearby(p, 90);
   yield* game.traffic.obstacles();
+  const town = game.early("town");
+  if (town) yield* town.obstacles();
 }
 const onlyMe = [p],
   nobody: Player[] = [];
 
-function footsteps() {
-  const stride = Math.floor(p.stride * 2);
-  if (p.board || p.seated || p.speed <= 0.2 || stride === lastStep) return;
-  lastStep = stride;
-  tone(90 + Math.random() * 18, 0.096, 0.052, "triangle");
+function sounds(dt: number) {
+  const out = worldOutput();
+  music(p, heading(), out);
+  if (!out) return;
+  listen ??= campusSound(out);
+  if (out.context.currentTime >= nextRoom) {
+    nextRoom = out.context.currentTime + 0.16;
+    if (p.car || p.seated?.kind === "passenger" || inCabin(p))
+      surroundings = p.car?.entry ? "outside" : "cabin";
+    else
+      surroundings = game.lifts.moving() || isIndoors(p) ? "room" : "outside";
+  }
+  listen(p, surroundings);
+  driveNoise(dt, out, surroundings);
 }
 
 function moveWorld(dt: number) {
@@ -215,7 +237,25 @@ function movePlayer(input: Input) {
   boards.travel((board, ride) =>
     (ride.code < trainCode ? traffic : world.track).carry(board, ride),
   );
-  respawn();
+}
+
+// The get-up animation aligns the feet with the fallen body. Check that
+// final position, and check again if traffic moved during the animation.
+let rising = false;
+function recover() {
+  if (p.down > Player.riseTime || !!p.down === rising) return;
+  rising = !!p.down;
+  if (rising) {
+    stopFence();
+    releasePads();
+    p.pushX = p.pushZ = p.vy = 0;
+    p.air = false;
+    soon();
+  }
+  const spot = recoverySpot(p, game.world.walls, onRoad());
+  if (spot) Object.assign(p, spot);
+  else game.world.walls.resolve(p, 0.34);
+  game.pose.root.position.set(p.x, p.y, p.z);
 }
 
 function act(dt: number) {
@@ -227,13 +267,12 @@ function act(dt: number) {
     people: afoot && !p.down ? onlyMe : nobody,
     mine: p.car,
   });
-  if (afoot) separate(dt);
+  if (afoot && !p.down) separate(dt);
   drawHealth();
   if (p.car) world.fleet.sync(p.car);
   showChauffeur(dt);
   if (!network.online()) world.fleet.restock(p);
-  footsteps();
-  driveNoise(dt);
+  sounds(dt);
   updateFenceWork(dt);
   fenceTick(dt, p);
   game.signs.tick(p, (spot) => world.fleet.nearby(spot, 8));
@@ -294,6 +333,7 @@ function play(dt: number, now: number, menu: boolean) {
   movePeers(dt, now);
   hitch.lap("players");
   game.pose(dt);
+  recover();
   game.basketball.render(dt, now);
   if (world.bikes)
     (bikeStands ??= parkedBikes(scene, world.bikes))(p, camera.position);
@@ -331,7 +371,10 @@ function frame(now: number) {
   const { screen, basketball } = game,
     menu = panel.open && !basketball.active;
   const stopped = menu && !underway();
-  if (document.hidden || screen || stopped) loop.hitch.pause();
+  if (document.hidden || screen || stopped) {
+    quietWorld();
+    loop.hitch.pause();
+  }
   if (document.hidden || (menu && screen)) return;
   if (screen) {
     warmFrame(loop.gate);

@@ -2,9 +2,10 @@ import type { Car, Knock } from "./types.ts";
 import { dentsOf } from "./car-damage.ts";
 import { carEffects } from "./car-effects.ts";
 import { carSound } from "./car-sound.ts";
+import type { Surroundings } from "./campus-sound.ts";
 import { carPoint } from "./driving.ts";
 import { game, p } from "./game.ts";
-import { jolt } from "./player-camera.ts";
+import { heading, jolt } from "./player-camera.ts";
 import { mobileGraphics } from "./render-budget.ts";
 import { isMuted, speaker } from "./tones.ts";
 
@@ -15,21 +16,60 @@ let noise: ReturnType<typeof carSound> | undefined,
 export const startCrashFeel = () =>
   (effects = carEffects(game.scene, mobileGraphics));
 
-export function driveNoise(dt: number) {
-  const audio = speaker();
-  if (!audio) return;
-  noise ??= carSound(audio);
+// Pan a single tyre wash towards the loudest vehicle on a nearby street.
+function passingTraffic(sound: ReturnType<typeof carSound>, cabin: boolean) {
+  let volume = 0,
+    side = 0;
+  const yaw = heading();
+  function hear(car: { x: number; z: number; v: number }) {
+    if (car.v < 1 || car === p.bus?.car) return;
+    const x = car.x - p.x,
+      z = car.z - p.z;
+    const d = 16 + x * x + z * z;
+    if (d > 1600) return;
+    const level = (Math.min(1, car.v / 13) * 16) / d;
+    if (level <= volume) return;
+    volume = level;
+    side = (x * Math.cos(yaw) - z * Math.sin(yaw)) / Math.sqrt(d);
+  }
+  for (const car of game.traffic.obstacles()) hear(car);
+  for (const car of game.early("town")?.obstacles() ?? []) hear(car);
+  sound.passing(cabin ? volume * 0.72 : volume, side);
+}
+
+let nextPass = 0;
+export function driveNoise(dt: number, out: GainNode, place: Surroundings) {
+  noise ??= carSound(out);
+  if (out.context.currentTime >= nextPass) {
+    nextPass = out.context.currentTime + 0.1;
+    if (place === "room") noise.passing(0, 0);
+    else passingTraffic(noise, place === "cabin");
+  }
   const own = p.car?.entry?.mode === "in" ? null : p.car;
   noise.update(
     dt,
     own,
     game.world.fleet.moving(),
     game.camera.position,
-    isMuted(),
+    place === "room",
+    p.bus?.car.v ??
+      p.ion?.trip.speed ??
+      (p.seated?.kind === "passenger" ? p.speed : 0),
   );
 }
 export const driveSmoke = (dt: number) =>
   effects.update(dt, game.world.fleet.moving(), game.camera.position);
+
+export function bodyImpact({ x, z }: { x: number; z: number }, speed: number) {
+  if (!noise || isMuted()) return;
+  const dx = x - p.x,
+    dz = z - p.z,
+    yaw = heading();
+  const distance = Math.hypot(dx, dz);
+  const side =
+    (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / Math.max(4, distance);
+  noise.impact(speed, distance, side);
+}
 
 export function crashed(
   car: Car,

@@ -1,5 +1,5 @@
 import type { Rig } from "./pose.ts";
-import type { Building, SceneMesh } from "./types.ts";
+import type { Building, LanePose, SceneMesh } from "./types.ts";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Trip } from "./ion-riders.ts";
 import type { actorLibrary } from "./actor-library.ts";
@@ -153,6 +153,11 @@ export function crowd(
     commuters({
       ...campus,
       streetLane: shuttle,
+      walls,
+      visibleStart: (point) =>
+        !!camera &&
+        Math.hypot(point.x - player.x, point.z - player.z) < 60 &&
+        inView(point),
       phone,
       people: looks.slice(residents.length).map((look) => pedestrian(look)),
     });
@@ -178,9 +183,9 @@ export function crowd(
       camera.reversedDepth,
     );
   }
-  function inView(n: Player) {
+  function inView(n: Pick<LanePose, "x" | "y" | "z">) {
     if (!camera) return true;
-    reach.center.set(n.x, n.y + 0.9, n.z);
+    reach.center.set(n.x, (n.y ?? player.y) + 0.9, n.z);
     return view.intersectsSphere(reach);
   }
   const alarm = (x: number, z: number, radius = 14, source?: Player) => {
@@ -188,13 +193,13 @@ export function crowd(
       if (n !== source && Math.hypot(n.x - x, n.z - z) < radius) n.alarm!();
   };
   const update = (dt: number, p: Player) => {
+    look();
     if (extras) {
       extras(dt, p);
       people.length = residents.length;
       people.push(...extras.active);
     }
     nearby.length = 0;
-    look();
     let drawing!: ReturnType<typeof davisCrowd>;
     for (const n of people) {
       n.move!(dt, p, walls, hit);
@@ -203,11 +208,15 @@ export function crowd(
         alarm(n.x, n.z, 14, n);
       }
       const d = Math.hypot(n.x - p.x, n.z - p.z, n.y - p.y);
+      if (
+        !drawing &&
+        campus &&
+        (n.inLine || (d < 83 && d >= (phone ? 12 : 20)))
+      ) {
+        drawing = batch ??= davisCrowd(world, campus, phone);
+        drawing.reset();
+      }
       if (n.inLine) {
-        if (!drawing) {
-          drawing = batch ??= davisCrowd(world, campus, phone);
-          drawing.reset();
-        }
         if (!n.action && d > 2.4 && !drawing.inView(n)) {
           n.range = Infinity;
           continue;
@@ -233,7 +242,7 @@ export function crowd(
         dt,
         n.range!,
         nearby.includes(n),
-        batch,
+        drawing,
         n.seen,
       );
     if (drawing) drawing.finish();

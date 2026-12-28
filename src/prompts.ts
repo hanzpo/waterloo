@@ -194,14 +194,16 @@ function vehicleOffer(): Answer {
     { fleet } = world;
   const car = fleet.nearest(p);
   if (car) return { name: "Drive " + car.label, run: () => drive(car) };
-  const parked = traffic.parked(p, world.walls);
-  if (parked)
-    return { name: "Steal " + parked.label, run: () => stealTraffic(parked) };
-  const stopped = game.early("town")?.stopped(p);
-  if (stopped)
-    return { name: "Steal " + stopped.label, run: () => stealTown(stopped) };
-  const taken = fleet.held(p);
-  if (taken) return { name: "Steal " + taken.label, run: () => steal(taken) };
+  if (fleet.canTake(p)) {
+    const loop = traffic.beside(p, world.walls);
+    if (loop)
+      return { name: "Steal " + loop.label, run: () => stealTraffic(loop) };
+    const town = game.early("town")?.beside(p);
+    if (town)
+      return { name: "Steal " + town.label, run: () => stealTown(town) };
+    const taken = fleet.held(p);
+    if (taken) return { name: "Steal " + taken.label, run: () => steal(taken) };
+  }
   if (p.speed > 3 || p.air || p.hop || p.down) return;
   const board = boards.nearest(p, world.bikes);
   return board && rideOffer(board);

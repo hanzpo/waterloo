@@ -1,6 +1,7 @@
 import type { Atlas, MapPlace } from "./large-map.ts";
 import type { Player } from "./motion.ts";
 import type { Friend } from "./multiplayer.ts";
+import { roadLabels } from "./atlas-roads.ts";
 import { playerArrow } from "./map-chart.ts";
 import { censor } from "./moderation.ts";
 import { scooters } from "./places.ts";
@@ -38,15 +39,17 @@ const fullName = (p: MapPlace) =>
 // other, so the chosen places come first.
 export function atlasLabels(
   g: CanvasRenderingContext2D,
-  { view, ratio, labels }: Pick<Atlas, "view" | "ratio" | "labels">,
+  { view, ratio, labels, controls }: Atlas,
   {
     places,
+    icons,
     selected,
     target,
     player,
     peers,
   }: {
     places: MapPlace[];
+    icons: Spot[];
     selected: MapPlace | undefined;
     target: MapPlace | null;
     player: Player;
@@ -54,7 +57,8 @@ export function atlasLabels(
   },
 ) {
   const { width, height, scale } = view;
-  const taken: Box[] = [];
+  const taken: Box[] = [...controls],
+    symbols: Box[] = [];
   const screen = (p: Spot) => [
     (p.x - view.x) * scale + width / 2,
     (p.z - view.z) * scale + height / 2,
@@ -65,6 +69,7 @@ export function atlasLabels(
   function dot(p: Spot, radius: number, fill: string) {
     const [u, v] = screen(p);
     if (!onScreen(u, v)) return;
+    symbols.push([u - radius, v - radius, u + radius, v + radius]);
     g.beginPath();
     g.arc(u, v, radius, 0, Math.PI * 2);
     g.fillStyle = fill;
@@ -165,7 +170,18 @@ export function atlasLabels(
   if (selected && selected !== target) mark(selected);
   for (const friend of peers.values())
     if (friend.zone === campus) name(friend, censor(friend.name), "#76ffe5");
-  drawNames();
+  if (scale < showNames) drawNames();
+  for (const p of [player, ...icons, ...places.filter((p) => p.stop)]) {
+    const [x, z] = screen(p);
+    if (onScreen(x, z)) symbols.push([x - 13, z - 13, x + 13, z + 13]);
+  }
+  if (target) {
+    const [x, z] = screen(target);
+    symbols.push([x - 13, z - 31, x + 13, z]);
+  }
+  roadLabels(g, view, taken, symbols, true);
+  if (scale >= showNames) drawNames();
+  roadLabels(g, view, taken, symbols, false);
   const [u, v] = screen(player);
   if (onScreen(u, v)) {
     g.translate(u, v);

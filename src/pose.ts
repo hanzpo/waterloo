@@ -13,6 +13,7 @@ import { limbSolver } from "./pose-limbs.ts";
 import { chooseMoves } from "./pose-moves.ts";
 import { gettingUp } from "./pose-rise.ts";
 import { Ragdoll, ragdollRig } from "./ragdoll.ts";
+import { smoothstep } from "./ease.ts";
 import { clamp } from "./scalar.ts";
 import { holding } from "./session.ts";
 
@@ -48,6 +49,43 @@ export interface Rig {
 const cycles = ["stroll", "walk", "jog", "sprint"];
 const contactEnd = [0.604, 0.565, 0.307, 0.253];
 
+// A few single-frame dips in the captured run become jolts at sprint
+// speed. Blend each key with its neighbours once per shared clip. The
+// last key duplicates the first, so both must use the same neighbours.
+const sprints = new WeakMap<AnimationClip, AnimationClip>();
+function sprintCycle(clip: AnimationClip) {
+  const cached = sprints.get(clip);
+  if (cached) return cached;
+  const cycle = clip.clone();
+  const before = new Quaternion(),
+    at = new Quaternion(),
+    after = new Quaternion();
+  for (const track of cycle.tracks) {
+    const n = track.times.length - 1;
+    if (n < 3) continue;
+    const source = track.values.slice();
+    for (let i = 0; i <= n; i++) {
+      const left = (i + n - 1) % n,
+        right = (i + 1) % n;
+      if (track.name === "hips.position") {
+        track.values[3 * i + 1] =
+          (source[3 * left + 1] +
+            2 * source[3 * i + 1] +
+            source[3 * right + 1]) /
+          4;
+      } else if (track.name.endsWith(".quaternion")) {
+        before.fromArray(source, 4 * left);
+        after.fromArray(source, 4 * right);
+        at.fromArray(source, 4 * i)
+          .slerp(before.slerp(after, 0.5), 0.5)
+          .toArray(track.values, 4 * i);
+      }
+    }
+  }
+  sprints.set(clip, cycle);
+  return cycle;
+}
+
 // Every clip drives the same joints and stays active, including at the
 // loop boundary. All four locomotion clips share a *distance* phase, while
 // the upper body responds independently to changes in speed and heading.
@@ -63,14 +101,16 @@ export function studentPose(
     if ((o as Object3D as Bone).isBone) bones[o.name] = o;
   });
   for (const clip of animations) {
-    const action = mixer.clipAction(clip).play();
+    const action = mixer
+      .clipAction(clip.name === "sprint" ? sprintCycle(clip) : clip)
+      .play();
     action.paused = cycles.includes(clip.name) || clip.name in moveLength;
     action.weight = 0;
     actions[clip.name] = action;
   }
   const rig = ragdollRig(bones);
   const sample = poseSampler(mixer, bones),
-    plant = footPlacement(bones, p, floor);
+    { plant, release } = footPlacement(bones, p, floor);
   const rotation = new Quaternion(),
     parent = new Quaternion(),
     local = new Quaternion(),
@@ -152,8 +192,17 @@ export function studentPose(
   // Weigh the locomotion clips with the share that the moves leave.
   function stepCycles(dt: number, speed: number, rest: number) {
     // Complete the last swing as the body settles over the supporting leg.
-    settle = damp(settle, speed < 0.09 ? 0.115 : 0, 12, dt);
+    settle = damp(settle, speed < 0.09 ? 0.115 * walk : 0, 12, dt);
     phase = (p.stride + settle) % 1;
+    // Stretch the planted part of a step into the faster pace without
+    // changing playback speed abruptly when a foot leaves the ground.
+    if (speed > 4.6) {
+      const step = phase % 0.5;
+      const extra = Player.strideLength(speed) / Player.sprintStride - 1;
+      const lift = contactEnd[3] / (1 + extra);
+      const swing = smoothstep((step - lift) / (0.5 - lift));
+      phase += extra * (step - 0.5 * swing);
+    }
     stance = 0;
     for (let i = 0; i < cycles.length; ++i) {
       const action = actions[cycles[i]];
@@ -203,6 +252,8 @@ export function studentPose(
       turn * 0.024 - restSide * 0.18,
       -bank * 0.51 - restSide * 0.06,
     );
+    if (actions.sprint.weight > 0.01 && !p.action && !p.reach && !holding(p))
+      contacts.sprint(phase, actions.sprint.weight);
     const thrust = layers.levelOf("push_upper");
     if (thrust) {
       rotate(bones.upperarm_L, 0.5 * thrust, 0, 0);
@@ -224,15 +275,19 @@ export function studentPose(
   // Put the body on its seat, its board or its feet.
   function support(dt: number, sit: number, rest: number) {
     riding = p.board ? limeMotion(riding, p, dt) : null;
+    let planted = false;
     if (sit || p.steps) contacts.sit(p, sit);
     else if (riding) contacts.ride(body, p, riding);
     else if (p.state !== "down" && p.state !== "vault") {
       leap = damp(leap, p.state === "jump" ? 1 : 0, 22, dt);
-      if (leap < 0.5 && rest > 0.5 && !p.seated)
+      if (leap < 0.5 && rest > 0.5 && !p.seated) {
         plant(dt, phase, stance, walk, turn, pivot);
+        planted = true;
+      }
       if (p.tap) contacts.tap(p);
       if (p.serve) contacts.serve(p.serve);
     }
+    if (!planted) release();
   }
 
   function holdSaw(bite: number, time: number, loose: boolean) {
@@ -279,6 +334,7 @@ export function studentPose(
     stepCycles(dt, speed, rest);
     sample(dt);
     if (p.limp) {
+      release();
       p.limp.pose(dt);
       if (holding(p)) holdSaw(0, 0, true);
       updateBounds?.(bones);

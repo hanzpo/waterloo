@@ -54,6 +54,7 @@ function goIn(lot: LotPlan) {
         ? "Your " + word(lot)
         : lotTitle(lot.kind) + " for sale";
     },
+    shop: built.shop,
     floor: built.floor,
     contains: built.contains,
   });

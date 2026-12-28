@@ -79,7 +79,11 @@ const fastest = { drive: 25, ride: 6, walk: 1.5 };
 const turnBack = 25;
 const { PI, abs, atan2, hypot, min, max } = Math;
 
-export function network({ names, nodes: deltas, edges: rows }: NetworkFile) {
+export function unpackNetwork({
+  names,
+  nodes: deltas,
+  edges: rows,
+}: NetworkFile) {
   const xs: number[] = [],
     zs: number[] = [];
   for (let i = 0, x = 0, z = 0; i < deltas.length; i += 2) {
@@ -88,7 +92,6 @@ export function network({ names, nodes: deltas, edges: rows }: NetworkFile) {
     xs.push(x / 10);
     zs.push(z / 10);
   }
-  const links: Leg[][] = xs.map(() => []);
   const edges = rows.map(([flags, name, a, b, ...rest]): Edge => {
     const pts = [xs[a], zs[a]];
     let x = Math.round(xs[a] * 10),
@@ -102,7 +105,7 @@ export function network({ names, nodes: deltas, edges: rows }: NetworkFile) {
     let length = 0;
     for (let i = 2; i < pts.length; i += 2)
       length += hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
-    const edge = {
+    return {
       a,
       b,
       kind: flags & 7,
@@ -114,11 +117,17 @@ export function network({ names, nodes: deltas, edges: rows }: NetworkFile) {
       pts,
       length,
     };
-    links[a].push({ edge, forward: true });
-    links[b].push({ edge, forward: false });
-    return edge;
   });
+  return { xs, zs, edges };
+}
 
+export function network(file: NetworkFile) {
+  const { xs, zs, edges } = unpackNetwork(file);
+  const links: Leg[][] = xs.map(() => []);
+  for (const edge of edges) {
+    links[edge.a].push({ edge, forward: true });
+    links[edge.b].push({ edge, forward: false });
+  }
   const open = (e: Edge, mode: Mode) => (mode === "drive" ? e.drive : e.walk);
   const allowed = ({ edge, forward }: Leg, mode: Mode) =>
     open(edge, mode) && (forward || mode !== "drive" || !edge.one);

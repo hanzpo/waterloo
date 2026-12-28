@@ -1,6 +1,6 @@
 import type { Trip } from "./ion-riders.ts";
-import type { Building, Lane, Person } from "./types.ts";
-import type { Player } from "./motion.ts";
+import type { Building, Lane, LanePose, Person } from "./types.ts";
+import type { Player, Walls } from "./motion.ts";
 import { davisLine } from "./davis-line.ts";
 import { teaLine } from "./tea-line.ts";
 import { crowdLevel } from "./class-change.ts";
@@ -18,6 +18,8 @@ export interface OptionsParts {
   clock?: () => number;
   phone: boolean;
   people: Player[];
+  walls?: Walls;
+  visibleStart?: (point: LanePose) => boolean;
   openDoor?: (n: { x: number; y?: number | undefined; z: number }) => unknown;
 }
 
@@ -30,6 +32,8 @@ export function commuters({
   phone,
   people,
   openDoor = () => {},
+  walls,
+  visibleStart = () => false,
 }: OptionsParts) {
   const routes = commuterRoutes(paths, buildings);
   const pool = commuterPool(people);
@@ -43,9 +47,18 @@ export function commuters({
     phone,
     most: ridersMax,
   });
-  const walkers = campusWalkers(pool, routes, openDoor);
-  const streets = streetWalkers(pool, streetLane, phone, openDoor);
-  let level = { base: 0, surge: 0, level: 0 },
+  const walkers = campusWalkers(pool, routes, openDoor, visibleStart);
+  const streets = streetWalkers(
+    pool,
+    streetLane,
+    phone,
+    openDoor,
+    visibleStart,
+    walls,
+  );
+  let level = { base: 0, surge: 0, level: 0, activity: 0 },
+    lastX = Infinity,
+    lastZ = Infinity,
     sampled = -Infinity,
     spawnWait = 0,
     elapsed = 0;
@@ -66,6 +79,7 @@ export function commuters({
           kind === "walker" &&
           n.free!() &&
           !n.down &&
+          !n.seen &&
           Math.hypot(n.x - player.x, n.z - player.z) > 45,
       );
     if (slot?.on) release(slot);
@@ -94,15 +108,25 @@ export function commuters({
     riders.update(dt, player, level);
     tea(dt, player);
     const reserved = counter(dt, player);
-    streets(player);
+    streets(player, dt, level.activity);
+    const campus = level.base + 0.12 + 0.26 * level.activity;
     const target = Math.min(
       people.length - reserved,
-      Math.round(level.level * walkersMax),
+      Math.round((campus + (1 - campus) * level.surge) * walkersMax),
     );
+    // A new arrival can already see people midway through their walk.
+    if ((player.x - lastX) ** 2 + (player.z - lastZ) ** 2 > 180 ** 2) {
+      for (let i = 0; i < Math.min(target, phone ? 3 : 6); i++) {
+        const slot = free();
+        if (!slot || !walkers.spawn(slot, player, level.surge, true)) break;
+      }
+    }
+    lastX = player.x;
+    lastZ = player.z;
     spawnWait -= dt;
     if (spawnWait <= 0 && count("walker") < target) {
       const slot = free();
-      spawnWait = level.surge > 0.3 ? 0.35 : 1.6;
+      spawnWait = level.surge > 0.3 ? 0.32 : 0.62;
       if (slot && !walkers.spawn(slot, player, level.surge)) spawnWait = 0.8;
     }
   }

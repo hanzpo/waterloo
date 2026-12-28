@@ -1,12 +1,11 @@
 import { clamp } from "./scalar.ts";
 import type { Car } from "./types.ts";
-import { engineSpeed } from "./driving.ts";
+import { engines } from "./engine-sound.ts";
+import { sample } from "./sound-sample.ts";
 
-// Engine, tyres, wind and crashes, made from oscillators and one noise loop.
 // The player's own car and the two nearest others have an engine each.
-export function carSound(audio: AudioContext) {
-  const out = audio.createGain();
-  out.connect(audio.destination);
+export function carSound(out: GainNode) {
+  const audio = out.context;
   const noise = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
   const wave = noise.getChannelData(0);
   for (let i = 0; i < wave.length; i++) wave[i] = Math.random() * 2 - 1;
@@ -23,117 +22,66 @@ export function carSound(audio: AudioContext) {
     g.gain.value = value;
     return g;
   };
-  const oscillator = (type: OscillatorType) => {
-    const o = audio.createOscillator();
-    o.type = type;
-    o.start();
-    return o;
-  };
   const loop = audio.createBufferSource();
   loop.buffer = noise;
   loop.loop = true;
   loop.start();
 
-  function motor() {
-    const body = oscillator("sawtooth"),
-      low = oscillator("square"),
-      high = oscillator("sawtooth");
-    const tone = filter("lowpass", 400, 1.1),
-      gain = level();
-    const lowMix = level(0.55),
-      highMix = level(0.22);
-    body.connect(tone);
-    low.connect(lowMix).connect(tone);
-    high.connect(highMix).connect(tone);
-    tone.connect(gain).connect(out);
-    let pull = 0;
-    let previous: Car | undefined;
-    return (car: Car | null | undefined, volume: number, dt: number) => {
-      const t = audio.currentTime;
-      if (!car || volume < 0.001) {
-        gain.gain.setTargetAtTime(0, t, 0.07);
-        return;
-      }
-      const turn = engineSpeed(car);
-      const layout = car.spec?.layout;
-      const electric = layout === "electric";
-      const ten = layout === "supercar";
-      if (car !== previous) {
-        previous = car;
-        pull = 0;
-        body.type = electric ? "sine" : "sawtooth";
-        low.type = electric ? "sine" : ten ? "triangle" : "square";
-        high.type = electric
-          ? "sine"
-          : layout === "sport"
-            ? "triangle"
-            : "sawtooth";
-        lowMix.gain.setTargetAtTime(
-          electric ? 0.25 : ten ? 0.68 : 0.55,
-          t,
-          0.04,
-        );
-        highMix.gain.setTargetAtTime(
-          ten ? 0.42 : electric ? 0.09 : 0.22,
-          t,
-          0.04,
-        );
-      }
-      const load = car.brake ? 0 : clamp((car.load ?? 0) / 4, 0, 1);
-      pull += (load - pull) * Math.min(1, dt * 9);
-      if (electric) {
-        const hz = 122 + 785 * turn;
-        body.frequency.setTargetAtTime(hz, t, 0.045);
-        low.frequency.setTargetAtTime(hz * 0.503, t, 0.045);
-        high.frequency.setTargetAtTime(hz * 2, t, 0.055);
-        tone.frequency.setTargetAtTime(hz * 1.4, t, 0.045);
-        gain.gain.setTargetAtTime(
-          volume *
-            Math.min(1, turn * 18) *
-            (0.004 + 0.008 * pull + (car.brake ? 0.002 : 0)),
-          t,
-          0.07,
-        );
-        return;
-      }
-      // A damaged engine misses beats.
-      const rough = 1 - 0.14 * (car.smoke ?? 0) * Math.random();
-      const pitch =
-        (ten
-          ? 35 + 387 * turn
-          : layout === "sport"
-            ? 24 + 242 * turn
-            : 21 + 168 * turn) * rough;
-      body.frequency.setTargetAtTime(pitch, t, 0.035);
-      low.frequency.setTargetAtTime(pitch / 2, t, 0.035);
-      high.frequency.setTargetAtTime(pitch * (ten ? 2.003 : 1.505), t, 0.035);
-      tone.frequency.setTargetAtTime(
-        190 + 900 * turn + 1250 * pull * turn,
-        t,
-        0.05,
-      );
-      gain.gain.setTargetAtTime(
-        volume * (0.018 + 0.026 * turn + 0.032 * pull),
-        t,
-        0.05,
-      );
-    };
-  }
   function hiss(...chain: BiquadFilterNode[]) {
     const gain = level();
-    let at = loop;
-    for (const f of chain) at = at.connect(f) as AudioBufferSourceNode;
+    let at: AudioNode = loop;
+    for (const f of chain) at = at.connect(f);
     at.connect(gain).connect(out);
     return (volume: number) =>
       gain.gain.setTargetAtTime(volume, audio.currentTime, 0.05);
   }
-  const motors = [motor(), motor(), motor()];
+  const motors = engines(out);
   const pitch = filter("bandpass", 880, 7),
     edge = filter("bandpass", 1330, 9);
   const squeal = hiss(pitch),
     squeak = hiss(edge),
-    road = hiss(filter("lowpass", 420)),
     metal = hiss(filter("bandpass", 2300, 1.2));
+  const wind = level(),
+    tyres = level(),
+    pan = audio.createStereoPanner();
+  wind.connect(out);
+  tyres.connect(pan).connect(out);
+  let loading = false,
+    ready = false,
+    windLevel = 0;
+  function loadWind() {
+    if (loading) return;
+    loading = true;
+    void sample(audio, "wind.mp3", (buffer) => {
+      // The same recording contains wind and tyres. Offset passing cars
+      // and remove the low rumble heard inside the cabin.
+      function play(to: AudioNode, offset: number, rate: number) {
+        const source = audio.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        source.loopStart = 0.5;
+        source.loopEnd = 16.5;
+        source.playbackRate.value = rate;
+        source.connect(to);
+        source.start(0, offset);
+      }
+      play(wind, 0.5, 1);
+      const tread = filter("highpass", 295);
+      tread.connect(tyres);
+      play(tread, 8.5, 1.2);
+      ready = true;
+    });
+  }
+  function passing(volume: number, side: number) {
+    if (!ready) {
+      if (volume) loadWind();
+      return;
+    }
+    const t = audio.currentTime;
+    tyres.gain.setTargetAtTime(0.33 * volume, t, 0.095);
+    pan.pan.setTargetAtTime(side, t, 0.07);
+  }
+
   let scrape = 0,
     last = -1;
 
@@ -144,10 +92,9 @@ export function carSound(audio: AudioContext) {
     own: Car | null,
     cars: Iterable<Car>,
     eye: { x: number; z: number },
-    quiet: boolean,
+    indoors: boolean,
+    passengerSpeed: number,
   ) {
-    out.gain.setTargetAtTime(quiet ? 0 : 1, audio.currentTime, 0.04);
-    if (quiet) return;
     let slip = 0;
     const others: [number, Car][] = [];
     for (const car of cars) {
@@ -156,24 +103,29 @@ export function carSound(audio: AudioContext) {
       if (!car.body?.air)
         slip = Math.max(
           slip,
-          (clamp(((car.slip ?? 0) - 1.5) / 5, 0, 1) + 0.5 * (car.burn ?? 0)) *
+          (clamp(((car.slip ?? 0) - 1.5) / 5, 0, 1) +
+            Math.max(0, (car.burn ?? 0) - 0.55)) *
             fade(d, 8),
         );
-      if (car !== own && car.driver) others.push([d, car]);
+      if (car !== own && car.driver && car.entry?.mode !== "in")
+        others.push([(indoors && !own ? 0.16 : 0.8) * fade(d, 7), car]);
     }
-    others.sort((a, b) => a[0] - b[0]);
-    motors[0](own, 1, dt);
-    for (const i of [1, 2]) {
-      const other = others[i - 1];
-      motors[i](other?.[1], other ? 0.8 * fade(other[0], 7) : 0, dt);
-    }
+    others.sort((a, b) => b[0] - a[0]);
+    motors(dt, own, others);
     const speed = own ? Math.hypot(own.velocity ?? 0, own.slide ?? 0) : 0;
     const t = audio.currentTime;
     pitch.frequency.setTargetAtTime(780 + 260 * slip + speed * 5, t, 0.08);
     edge.frequency.setTargetAtTime(1250 + 420 * slip + speed * 6, t, 0.08);
     squeal(0.34 * Math.min(1, slip));
     squeak(0.2 * Math.min(1, slip) ** 1.5);
-    road(own?.body?.air ? 0.004 : 0.07 * Math.min(1, speed / 34) ** 1.5);
+    if (ready) {
+      const rush = Math.min(1, (own ? speed : Math.abs(passengerSpeed)) / 42);
+      const target = (own?.body?.air ? 0.046 : 0.09) * rush;
+      if (windLevel !== target) {
+        windLevel = target;
+        wind.gain.setTargetAtTime(target, t, 0.15);
+      }
+    } else if (own || passengerSpeed) loadWind();
     metal(scrape);
     scrape *= Math.exp(-9 * dt);
     if (scrape < 0.001) scrape = 0;
@@ -246,5 +198,19 @@ export function carSound(audio: AudioContext) {
       ping("sine", note, note * 0.96, 0.045 * near, 0.09, when);
     }
   }
-  return { update, crash };
+  let thud: AudioBuffer | undefined;
+  void sample(audio, "thud.wav", (clip) => {
+    thud = clip;
+  });
+  function impact(speed: number, distance: number, side: number) {
+    if (!thud || distance > 42) return;
+    const volume = clamp(0.18 + speed * 0.046, 0, 0.88) * fade(distance, 5);
+    const source = audio.createBufferSource();
+    source.buffer = thud;
+    const pan = audio.createStereoPanner();
+    pan.pan.value = clamp(side, -1, 1);
+    source.connect(level(volume)).connect(pan).connect(out);
+    source.start();
+  }
+  return { update, passing, crash, impact };
 }

@@ -75,7 +75,7 @@ export function davisCrowd(
   phone: boolean,
 ) {
   const group = new T.Group();
-  group.name = "Davis Centre · coffee queue";
+  group.name = "Pedestrians";
   world.add(group);
   const parts: T.InstancedMesh[] = [];
   const batches = new Map<T.BufferGeometry, Batch>();
@@ -83,7 +83,7 @@ export function davisCrowd(
   const matrix = new T.Matrix4();
   const bounds = new T.Sphere(new T.Vector3(), 1.138);
   const colours = fabrics.map(([, c], i) => new T.Color((i ? c : 0)!));
-  const capacity = lineCapacity(phone);
+  const capacity = lineCapacity(phone) + (phone ? 12 : 24);
   const cloth = [
     0x28303a, 0x242427, 0x7d4740, 0x395777, 0x59644f, 0xa47b52,
   ].map((c) => new T.Color(c));
@@ -165,6 +165,7 @@ export function davisCrowd(
     close: boolean,
     animated: boolean,
   ) {
+    if (contacts?.count >= capacity) return false;
     const root = n.object!;
     const look = n.appearance as number;
     const bag = lane.bag!;

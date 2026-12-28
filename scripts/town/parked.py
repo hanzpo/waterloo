@@ -5,6 +5,7 @@ The number and the order of the cars stay the same, because they are the IDs
 that the game server knows.
 """
 
+import argparse
 import json
 from math import atan2, hypot
 from pathlib import Path as File
@@ -13,6 +14,7 @@ import numpy as np
 import shapely as geo
 
 from place import Hand, key_of, neighbours, origin
+from walks import align_walks
 
 DATA, TOWN = File("src/city-population.json"), File("public/city/town")
 UNIT = 8
@@ -33,8 +35,7 @@ def stalls(key):
             yield start + step * (i + .5) + out * .5, -out / depth
 
 
-def main():
-    data = json.loads(DATA.read_text())
+def park(data):
     hand = Hand()
     walks = []
     for key, (rows, *_) in data.items():
@@ -73,9 +74,19 @@ def main():
                 spot = centre
                 moved += 1
             taken.append(spot)
+    print(moved, "of", total, "cars stand in stalls")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--walks-only", action="store_true")
+    args = parser.parse_args()
+    data = json.loads(DATA.read_text())
+    align_walks(data, UNIT)
+    if not args.walks_only:
+        park(data)
     rows = [json.dumps(k) + ":" + json.dumps(v, separators=(",", ":")) for k, v in data.items()]
     DATA.write_text("{\n" + ",\n".join(rows) + "\n}\n")
-    print(moved, "of", total, "cars stand in stalls")
 
 
 if __name__ == "__main__":

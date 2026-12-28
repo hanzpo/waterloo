@@ -1,5 +1,6 @@
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import * as T from "three";
+import { sceneryRange } from "./graphics.ts";
 import { asset } from "./asset.ts";
 import { bindKingUniversitySignals } from "./king-university-fixtures.ts";
 import { finisher } from "./model-finishes.ts";
@@ -35,10 +36,9 @@ async function loadModel(
     visiblePages(o);
   });
   if (colours) prepareSkyline(scene, colours);
-  scene.userData.range = 300;
-  scene.userData.center = scene.position;
-  if (code === "CM" && !hasDistant) {
-    const bounds = new T.Box3().setFromObject(scene, true);
+  if (!hasDistant) {
+    const bounds = new T.Box3().setFromObject(scene);
+    scene.userData.range = sceneryRange;
     scene.userData.rangeDistance = (focus: T.Vector3) =>
       bounds.distanceToPoint(focus);
   }

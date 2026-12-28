@@ -27,5 +27,10 @@ export function refreshVisibility() {
       (o) => o.userData.range && !o.userData.perInstance,
     );
   }
-  for (const o of ranged) o.visible = inDetailRange(o.userData, focus, reach);
+  for (const o of ranged)
+    o.visible = inDetailRange(
+      o.userData,
+      focus,
+      o.userData.rangeDistance ? 1 : reach,
+    );
 }

@@ -1578,6 +1578,8 @@ function under(v: Moving) {
     s = Math.sin(v.angle),
     k = Math.cos(v.angle);
   return (
+    d.y >= v.y - 0.4 &&
+    d.y <= v.y + v.top + 0.4 &&
     Math.abs(px * k - pz * s) < v.half + 0.35 &&
     Math.abs(px * s + pz * k) < v.length / 2 + 0.35
   );

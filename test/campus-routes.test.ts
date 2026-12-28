@@ -172,6 +172,8 @@ for (const run of [false, true])
       for (let i = 0; i < 9 * 90; i++) doors.step(null, 1 / 90);
       // Follow only the initial heading. Press once per prompt, without
       // steering around obstructions or repeatedly triggering a closer.
+      // Go far enough for the inner pair to close even at full sprint.
+      const turnaround = -80;
       let previous: undefined | Bank;
       const used = [];
       for (const direction of [1, -1]) {
@@ -184,10 +186,10 @@ for (const run of [false, true])
           previous = nearby;
           doors.step(p, 1 / 90);
           p.step(1 / 90, { x: 0, y: direction, run }, yaw, world.walls);
-          if (direction > 0 ? p.z < -77.6 : p.z > -52) break;
+          if (direction > 0 ? p.z < turnaround : p.z > -52) break;
         }
         assert.ok(
-          direction > 0 ? p.z < -77.6 : p.z > -52,
+          direction > 0 ? p.z < turnaround : p.z > -52,
           "Blocked at " + [p.x, p.y, p.z],
         );
         assert.equal(p.y, direction > 0 ? 2.52 : 0);

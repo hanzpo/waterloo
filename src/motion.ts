@@ -193,7 +193,8 @@ export class Walls {
     for (const s of this.near(p.x, p.z)) {
       if (
         s === skip ||
-        (camera && (!s.high || s.water || (p.overCars && s.vehicle))) ||
+        (camera && (!s.high || s.water)) ||
+        (p.overCars && s.vehicle) ||
         (p.vault && !s.high && !s.vehicle && p.lift! + 0.55 > (s.top ?? 1))
       )
         continue;
@@ -384,12 +385,18 @@ export class Player {
   };
   // Cycles are retimed to start at left heel strike. The distances below
   // are one complete stride in metres, including both footfalls.
+  static sprintSpeed = 24 / 3.6;
+  static sprintStride = 2.82;
+  static startStride = 0.26;
   static gait(speed: number) {
-    if (speed < 1.88) return clamp((speed - 1.22) / 0.66, 0, 1);
-    if (speed < 2.8) return 1 + (speed - 1.88) / 0.92;
-    return 2 + Math.min(1, (speed - 2.8) / 1.8);
+    if (speed < 1.88) return smoothstep((speed - 1.22) / 0.66);
+    if (speed < 2.8) return 1 + smoothstep((speed - 1.88) / 0.92);
+    return 2 + smoothstep((speed - 2.8) / 1.8);
   }
   static strideLength(speed: number) {
+    // Beyond the recorded sprint, gain distance during the flight phase.
+    if (speed > 4.6)
+      return Player.sprintStride + 0.35 * Math.min(speed - 4.6, 3.2);
     const gait = Player.gait(speed);
     if (gait < 1) return (1.47 + 0.17 * gait) * clamp(speed / 1.1, 0.2, 1);
     if (gait < 2) return 1.64 + 0.52 * (gait - 1);
@@ -406,7 +413,7 @@ export class Player {
   time = 0;
   ride = 0;
   board: Board | null = null;
-  stride = 0.26;
+  stride = Player.startStride;
   turn = 0;
   lean = 0;
   // The side of a bike that the rider's foot goes down on: 1 is the left.
@@ -414,6 +421,7 @@ export class Player {
   // How far the body is to the left of a board that it gets off.
   aside = 0;
   boost = 0;
+  recentClimb = 0;
   vy = 0;
   air = false;
   base = 0;
@@ -459,7 +467,8 @@ export class Player {
       vx: 0,
       vz: 0,
       speed: 0,
-      stride: 0.26,
+      stride: Player.startStride,
+      recentClimb: 0,
       gaitSpeed: undefined,
       turn: 0,
       ride: 0,
@@ -602,6 +611,7 @@ export class Player {
     this.health = Math.max(0, this.health - amount);
     if (this.health > 0) return false;
     this.down = Player.downTime;
+    this.hop = null;
     this.action = null;
     this.leap = false;
     this.waving = 0;
@@ -609,12 +619,14 @@ export class Player {
     this.change("down");
     return true;
   }
-  recover(dt: number) {
+  recover(dt: number, canMoveClear = false) {
     if (this.down) {
       // Nobody stands up while still rolling down the road.
       const tumbling =
         this.limp &&
-        (this.limp.pinned || (!this.limp.still && this.limp.age < 9));
+        (this.limp.pinned
+          ? !canMoveClear
+          : !this.limp.still && this.limp.age < 9);
       const least =
         tumbling && this.down > Player.riseTime ? Player.riseTime + 0.01 : 0;
       this.down = Math.max(least, this.down - dt);
@@ -1002,7 +1014,8 @@ export class Player {
   step(dt: number, input: Steering, cam: number, walls: Walls) {
     this.time += dt;
     this.boost = Math.max(0, this.boost - dt);
-    this.recover(dt);
+    this.recentClimb = Math.max(0, this.recentClimb - 1.6 * dt);
+    this.recover(dt, true);
     this.crouching =
       !!input.crouch &&
       !this.board &&
@@ -1075,33 +1088,42 @@ export class Player {
       moving = mag > 0.05;
     const target = moving ? cam + Math.atan2(-x, y) + Math.PI : this.angle;
     const diff = delta(this.angle, target);
-    // A planted runner brakes before reversing. Ease the shoulders into
-    // the turn while momentum still carries the player along the old line.
-    const limit = 10.8 - Math.min(5, this.speed);
-    this.turn = damp(this.turn, clamp(diff * 16, -limit, limit), 28, dt);
+    const running = run && moving && !this.air;
+    const limit = running ? 16 : 10.8 - Math.min(5, this.speed);
+    const turn = diff * (running ? 24 : 16);
+    this.turn = damp(this.turn, clamp(turn, -limit, limit), 28, dt);
     const yaw = this.turn * dt;
     if (Math.abs(yaw) > Math.abs(diff)) {
       this.angle += diff;
       this.turn = 0;
     } else this.angle += yaw;
 
-    const pace = this.crouching ? 1 : run ? 5.1 + (this.boost ? 1.1 : 0) : 1.88;
-    const desired = moving
-      ? pace * Math.min(mag, 1) * Math.max(0, Math.cos(diff))
-      : 0;
-    // Build longitudinal speed through the jog, independently of steering.
-    // A direction change or release of the stick is a deliberate plant.
+    // Shorten the stride on steep flights, but ignore isolated curbs.
+    const sprint =
+      this.recentClimb > 0.075
+        ? 3.5
+        : Player.sprintSpeed + (this.boost ? 1.1 : 0);
+    const pace = this.crouching ? 1 : run ? sprint : 1.88;
     const current = Math.hypot(this.vx, this.vz);
+    const atPace = current >= 1.84;
+    const steering = running && atPace;
+    const desired = moving
+      ? pace * Math.min(mag, 1) * (steering ? 1 : Math.max(0, Math.cos(diff)))
+      : 0;
     const drive =
-      run && current >= 1.84
-        ? 3.1 + clamp((current - 2.6) / 1.1, 0, 1) * 1.15
-        : 9.2;
+      run && atPace ? 3.1 + clamp((current - 2.6) / 1.1, 0, 1) * 1.15 : 9.2;
     const speed = Math.min(desired, current + drive * dt);
     const coast = !run && moving && speed < current && Math.abs(diff) < 0.36;
     const rate = coast
       ? 8.45
       : 14 + 2.4 * this.speed + 15 * Math.min(1, Math.abs(diff));
-    this.accelerate(target, speed, dt * rate);
+    if (steering) {
+      // Follow the input while the shoulders turn. Following the slower
+      // facing angle makes a runner circle tight corners and doorways.
+      const forward = Math.max(speed, current - dt * rate);
+      this.vx = Math.sin(target) * forward;
+      this.vz = Math.cos(target) * forward;
+    } else this.accelerate(target, speed, dt * rate);
     this.lean = damp(this.lean, 0, 10, dt);
   }
   // Moves the velocity to a heading and speed, by no more than "most".
@@ -1204,9 +1226,12 @@ export class Player {
       this.x = a;
       this.z = b;
       this.bounce(px, pz, Player.lime.bounce);
-    } else if (rise > -3 && rise <= up)
-      this.y += clamp(rise, -4.8 * dt, 4.8 * dt);
-    else this.y = floor;
+    } else if (rise > -3 && rise <= up) {
+      const step = clamp(rise, -4.8 * dt, 4.8 * dt);
+      if (!this.board)
+        this.recentClimb = Math.min(0.3, this.recentClimb + Math.abs(step));
+      this.y += step;
+    } else this.y = floor;
   }
   showGait(dt: number, speed: number) {
     if (this.board) {
@@ -1219,6 +1244,9 @@ export class Player {
       this.change("jump");
       return;
     }
+    // Start with one foot under the hips, keeping the next heel strike.
+    if (this.state === "idle" && this.time > 0.3 && speed >= 0.09)
+      this.stride = Math.floor(this.stride * 2) * 0.5 + Player.startStride;
     this.change(speed < 0.09 ? "idle" : speed > 3 ? "run" : "walk");
     this.stride += (speed * dt) / Player.strideLength(speed);
   }
